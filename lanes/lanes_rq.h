@@ -1,0 +1,41 @@
+#ifndef _H_LANES_RQ
+#define _H_LANES_RQ
+
+#include <stdint.h>
+#include <stddef.h>
+
+static const uint64_t lanes_q = 67112897;
+#define LANES_DHAT 128
+#define LANES_L 32
+static const size_t lanes_subring_size = LANES_DHAT / LANES_L;
+
+typedef struct  
+{
+	int64_t poly[LANES_DHAT];
+} LANES_Rq;
+
+#define LANES_NHAT 6
+#define LANES_LHAT 7
+#define LANES_N 6
+
+#define LANES_SECRET_DIM (LANES_NHAT + LANES_LHAT + LANES_N + 3)
+
+#define LANES_WHAT 44
+#define LANES_DELTA (LANES_DHAT / LANES_L)
+#define LANES_WTILDE (LANES_WHAT / LANES_DELTA)
+
+#define LANES_AN (LANES_N * LANES_L)
+
+void lanes_rq_ntt(LANES_Rq *a);
+void lanes_rq_intt(LANES_Rq *a);
+void lanes_rq_mul(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b);
+void lanes_rq_add_nomodq(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b);
+void lanes_rq_sub_nomodq(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b);
+void lanes_rq_inner_product_nomodq(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b, const size_t len);
+void lanes_rq_modq(LANES_Rq *a);
+void lanes_rq_add(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b);
+void lanes_rq_sub(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b);
+void lanes_rq_inner_product(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b, const size_t len);
+
+
+#endif
