@@ -31,11 +31,13 @@ void lanes_rq_intt(LANES_Rq *a);
 void lanes_rq_mul(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b);
 void lanes_rq_add_nomodq(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b);
 void lanes_rq_sub_nomodq(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b);
-void lanes_rq_inner_product_nomodq(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b, const size_t len);
 void lanes_rq_modq(LANES_Rq *a);
 void lanes_rq_add(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b);
 void lanes_rq_sub(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b);
-void lanes_rq_inner_product(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b, const size_t len);
+void lanes_rq_inner_product_nomodq_B0(LANES_Rq *out, const LANES_Rq *B0vec, const LANES_Rq *x, const size_t index);
+void lanes_rq_inner_product_B0(LANES_Rq *out, const LANES_Rq *B0vec, const LANES_Rq *x, const size_t index);
+void lanes_rq_inner_product_nomodq_b(LANES_Rq *out, const LANES_Rq *bvec, const LANES_Rq *x, const size_t index);
+void lanes_rq_inner_product_b(LANES_Rq *out, const LANES_Rq *bvec, const LANES_Rq *x, const size_t index);
 
 
 #endif

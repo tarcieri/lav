@@ -128,7 +128,7 @@ void lanes_rq_sub_nomodq(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b)
 	}
 }
 
-void lanes_rq_inner_product_nomodq(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b, const size_t len)
+static inline void lanes_rq_inner_product_nomodq(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b, const size_t len)
 {
 	size_t i;
 	LANES_Rq buf;
@@ -163,8 +163,26 @@ void lanes_rq_sub(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b)
 	lanes_rq_modq(out);
 }
 
-void lanes_rq_inner_product(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b, const size_t len)
+void lanes_rq_inner_product_nomodq_B0(LANES_Rq *out, const LANES_Rq *B0vec, const LANES_Rq *x, const size_t index)
 {
-	lanes_rq_inner_product_nomodq(out, a, b, len);
+	lanes_rq_inner_product_nomodq(out, B0vec + LANES_LHAT, x + LANES_LHAT, LANES_SECRET_DIM - LANES_LHAT);
+	lanes_rq_add_nomodq(out, x + index, out);
+}
+
+void lanes_rq_inner_product_B0(LANES_Rq *out, const LANES_Rq *B0vec, const LANES_Rq *x, const size_t index)
+{
+	lanes_rq_inner_product_nomodq_B0(out, B0vec, x, index);
+	lanes_rq_modq(out);
+}
+
+void lanes_rq_inner_product_nomodq_b(LANES_Rq *out, const LANES_Rq *bvec, const LANES_Rq *x, const size_t index)
+{
+	lanes_rq_inner_product_nomodq(out, bvec + LANES_SECRET_DIM - LANES_NHAT, x + LANES_SECRET_DIM - LANES_NHAT, LANES_NHAT);
+	lanes_rq_add_nomodq(out, x + LANES_LHAT + index, out);
+}
+
+void lanes_rq_inner_product_b(LANES_Rq *out, const LANES_Rq *bvec, const LANES_Rq *x, const size_t index)
+{
+	lanes_rq_inner_product_nomodq_b(out, bvec, x, index);
 	lanes_rq_modq(out);
 }
