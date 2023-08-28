@@ -9,7 +9,7 @@ static const uint64_t lanes_q = 67112897;
 #define LANES_L 32
 static const size_t lanes_subring_size = LANES_DHAT / LANES_L;
 
-typedef struct  
+typedef struct
 {
 	int64_t poly[LANES_DHAT];
 } LANES_Rq;

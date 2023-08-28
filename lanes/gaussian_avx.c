@@ -65,7 +65,7 @@ static const __m256i EXP_COFF[] = {{0x3e833b70ffa2c5d4, 0x3e833b70ffa2c5d4, 0x3e
 								   {0x3fcebfbdff556072, 0x3fcebfbdff556072, 0x3fcebfbdff556072, 0x3fcebfbdff556072},
 								   {0x3fe62e42fefa7fe6, 0x3fe62e42fefa7fe6, 0x3fe62e42fefa7fe6, 0x3fe62e42fefa7fe6},
 								   {0x3ff0000000000000, 0x3ff0000000000000, 0x3ff0000000000000, 0x3ff0000000000000}};
-								   
+
 static const __m256d V_INT64_DOUBLE = {0x0010000000000000, 0x0010000000000000, 0x0010000000000000, 0x0010000000000000};
 static const __m256d V_DOUBLE_INT64 = {0x0018000000000000, 0x0018000000000000, 0x0018000000000000, 0x0018000000000000};
 
@@ -90,12 +90,12 @@ static inline __m256i cdt_sampler(unsigned char *r)
 	__m256i r1_lt_cdt0, r2_lt_cdt1;
 	__m256i r2_eq_cdt1;
 	__m256i b;
-	
+
 	uint32_t i;
-	
+
 	r1 = _mm256_loadu_si256((__m256i *)r);
 	r2 = _mm256_loadu_si256((__m256i *)(r + 32));
-	
+
 	r1 = _mm256_and_si256(r1, V_CDT_LOW_MASK);
 	r2 = _mm256_and_si256(r2, V_CDT_LOW_MASK);
 
@@ -117,11 +117,11 @@ static inline __m256i cdt_sampler(unsigned char *r)
 }
 
 /* constant time Bernoulli sampler
- * we directly compute exp(-x/(2*sigma_0^2)), 
- * since sigma_0=sqrt(1/2ln2), exp(-x/(2*sigma_0^2))=2^(-x/k^2), 
+ * we directly compute exp(-x/(2*sigma_0^2)),
+ * since sigma_0=sqrt(1/2ln2), exp(-x/(2*sigma_0^2))=2^(-x/k^2),
  * we use a polynomial to directly evaluate 2^(-x/k^2) */
 static inline void bernoulli_sampler(uint64_t *b, __m256i x, unsigned char *r, const __m256d v_k_2_inv)
-{	
+{
 	__m256d vx, vx_1, vx_2, vsum;
 	__m256i vt, k, vres, vres_mantissa, vres_exponent, vr_mantissa, vr_exponent, vr_exponent2, vres_eq_1, vr_lt_vres_mantissa, vr_lt_vres_exponent;
 
@@ -130,12 +130,12 @@ static inline void bernoulli_sampler(uint64_t *b, __m256i x, unsigned char *r, c
 	x = _mm256_or_si256(x, _mm256_castpd_si256(V_INT64_DOUBLE));
 	vx = _mm256_sub_pd(_mm256_castsi256_pd(x), V_INT64_DOUBLE);
 	vx = _mm256_mul_pd(vx, v_k_2_inv);
-	
+
 	vx_1 = _mm256_floor_pd(vx);
 	vx_2 = _mm256_add_pd(vx_1, V_DOUBLE_INT64);
-	vt = _mm256_sub_epi64(_mm256_castpd_si256(vx_2), _mm256_castpd_si256(V_DOUBLE_INT64));	
+	vt = _mm256_sub_epi64(_mm256_castpd_si256(vx_2), _mm256_castpd_si256(V_DOUBLE_INT64));
 	vt = _mm256_slli_epi64(vt, 52);
-	
+
 	/* evaluate 2^a */
 	vx_2 = _mm256_sub_pd(vx, vx_1);
 	vsum = _mm256_fmadd_pd(_mm256_castsi256_pd(EXP_COFF[0]), vx_2, _mm256_castsi256_pd(EXP_COFF[1]));
@@ -147,18 +147,18 @@ static inline void bernoulli_sampler(uint64_t *b, __m256i x, unsigned char *r, c
 	vsum = _mm256_fmadd_pd(vsum, vx_2, _mm256_castsi256_pd(EXP_COFF[7]));
 	vsum = _mm256_fmadd_pd(vsum, vx_2, _mm256_castsi256_pd(EXP_COFF[8]));
 	vsum = _mm256_fmadd_pd(vsum, vx_2, _mm256_castsi256_pd(EXP_COFF[9]));
-	
+
 	/* combine to compute 2^x */
 	vres = _mm256_add_epi64(vt, _mm256_castpd_si256(vsum));
 
 	/* compute the Bernoulli value */
 	vres_mantissa = _mm256_and_si256(vres, V_EXP_MANTISSA_MASK);
 	vres_mantissa = _mm256_or_si256(vres_mantissa, V_RES_MANTISSA);
-	
+
 	vres_exponent = _mm256_srli_epi64(vres, EXP_MANTISSA_PRECISION);
 	vres_exponent = _mm256_add_epi64(vres_exponent, V_RES_EXPONENT);
 	vres_exponent = _mm256_sllv_epi64(V_1, vres_exponent);
-	
+
 	vr_mantissa = _mm256_loadu_si256((__m256i *)r);
 	vr_exponent = _mm256_srli_epi64(vr_mantissa, R_MANTISSA_PRECISION);
 	vr_mantissa = _mm256_and_si256(vr_mantissa, V_R_MANTISSA_MASK);
@@ -168,9 +168,9 @@ static inline void bernoulli_sampler(uint64_t *b, __m256i x, unsigned char *r, c
 
 	/* (res == 1.0) || ((r_mantissa < res_mantissa) && (r_exponent < (1 << res_exponent))) */
 	vres_eq_1 = _mm256_cmpeq_epi64(vres, V_DOUBLE_ONE);
-	vr_lt_vres_mantissa = _mm256_sub_epi64(vr_mantissa, vres_mantissa);	
+	vr_lt_vres_mantissa = _mm256_sub_epi64(vr_mantissa, vres_mantissa);
 	vr_lt_vres_exponent = _mm256_sub_epi64(vr_exponent, vres_exponent);
-	
+
 	k = _mm256_and_si256(vr_lt_vres_mantissa, vr_lt_vres_exponent);
 	k = _mm256_or_si256(k, vres_eq_1);
 
@@ -184,17 +184,17 @@ static inline void uniform_sampler_s1(unsigned char *r, __m256i *y1, __m256i *y2
 	uint64_t sample[8] __attribute__ ((aligned (32)));
 	uint32_t i = 0, j = 0;
 	uint64_t x;
-	
+
 	while (j < 8)
 	{
 		do
 		{	/* we ignore the low probability of rerunning the PRG */
 			x = r[i++];
 		} while (1 ^ (lanes_ct_lt(x, uniform_sampler_s1_check) >> 63));
-		
+
 		sample[j++] = lanes_mod7(x);
 	}
-	
+
 	*y1 = _mm256_load_si256((__m256i *)(sample));
 	*y2 = _mm256_load_si256((__m256i *)(sample + 4));
 }
@@ -205,7 +205,7 @@ static inline void uniform_sampler_s2(unsigned char *r, __m256i *y1, __m256i *y2
 	uint64_t sample[8] __attribute__ ((aligned (32)));
 	uint32_t i = 0, j = 0;
 	uint64_t x;
-	
+
 	while (j < 8)
 	{
 		do
@@ -213,29 +213,29 @@ static inline void uniform_sampler_s2(unsigned char *r, __m256i *y1, __m256i *y2
 			x = lanes_load_24(r);
 			r += 3;
 		} while (1 ^ (lanes_ct_lt(x, uniform_sampler_s2_check) >> 63));
-		
+
 		sample[j++] = lanes_mod308(x);
 	}
-	
+
 	*y1 = _mm256_load_si256((__m256i *)(sample));
 	*y2 = _mm256_load_si256((__m256i *)(sample + 4));
 }
 
-/* binary sampling algorithm 
- * we compute 8 samples every time by using the AVX2, 
+/* binary sampling algorithm
+ * we compute 8 samples every time by using the AVX2,
  * then do the rejection */
 void lanes_gaussian_sampler_s1(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
 {
 	__m256i v_x, v_y1, v_y2, v_z, v_b_in;
 	uint64_t z[8] __attribute__ ((aligned (32)));
 	uint64_t b[8] __attribute__ ((aligned (32)));
-	
+
 	unsigned char r[NBLOCKS_S1 * AES256CTR_BLOCKBYTES] __attribute__ ((aligned (32)));
 	unsigned char *r1;
-	
+
 	uint32_t i = 8, j = 0;
 	uint64_t k;
-	
+
 	while (j < slen)
 	{
 		do
@@ -244,9 +244,9 @@ void lanes_gaussian_sampler_s1(int64_t *sample, uint32_t slen, aes256ctr_ctx *ct
 			{
 				/* x<--D_sigma_0, y<--U([0,k-1]), z=kx+y */
 				aes256ctr_squeezeblocks(r, NBLOCKS_S1, ctx);
-				
+
 				uniform_sampler_s1(r + 2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE), &v_y1, &v_y2);
-				
+
 				r1 = r;
 				v_x = cdt_sampler(r1);
 				v_x = _mm256_mul_epu32(v_x, V_K_S1);
@@ -256,7 +256,7 @@ void lanes_gaussian_sampler_s1(int64_t *sample, uint32_t slen, aes256ctr_ctx *ct
 				v_b_in = _mm256_add_epi64(v_z, v_x);
 				v_b_in = _mm256_mul_epu32(v_b_in, v_y1);
 				bernoulli_sampler(b, v_b_in, r1 + BASE_TABLE_SIZE, V_K_S1_2_INV);
-				
+
 				r1 = r + (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE);
 				v_x = cdt_sampler(r1);
 				v_x = _mm256_mul_epu32(v_x, V_K_S1);
@@ -269,11 +269,11 @@ void lanes_gaussian_sampler_s1(int64_t *sample, uint32_t slen, aes256ctr_ctx *ct
 
 				i = 0;
 			}
-			
+
 			k = (r[2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE) + UNIFORM_REJ_S1 * UNIFORM_SIZE_S1] >> i) & 0x1;
-			i++;			
+			i++;
 		} while (1 ^ ((b[i - 1] & ((z[i - 1] | -z[i - 1]) | (k | -k))) >> 63)); /* rejection condition: b=0 or ((b=1) && (z=0) && (k=0)) */
-		
+
 		sample[j++] = z[i - 1] * (1 ^ ((-k) & 0xfffffffffffffffe)); /* sample=z*(-1)^k */
 	}
 }
@@ -283,13 +283,13 @@ void lanes_gaussian_sampler_s2(int64_t *sample, uint32_t slen, aes256ctr_ctx *ct
 	__m256i v_x, v_y1, v_y2, v_z, v_b_in;
 	uint64_t z[8] __attribute__ ((aligned (32)));
 	uint64_t b[8] __attribute__ ((aligned (32)));
-	
+
 	unsigned char r[NBLOCKS_S2 * AES256CTR_BLOCKBYTES] __attribute__ ((aligned (32)));
 	unsigned char *r1;
-	
+
 	uint32_t i = 8, j = 0;
 	uint64_t k;
-	
+
 	while (j < slen)
 	{
 		do
@@ -298,9 +298,9 @@ void lanes_gaussian_sampler_s2(int64_t *sample, uint32_t slen, aes256ctr_ctx *ct
 			{
 				/* x<--D_sigma_0, y<--U([0,k-1]), z=kx+y */
 				aes256ctr_squeezeblocks(r, NBLOCKS_S2, ctx);
-				
+
 				uniform_sampler_s2(r + 2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE), &v_y1, &v_y2);
-				
+
 				r1 = r;
 				v_x = cdt_sampler(r1);
 				v_x = _mm256_mul_epu32(v_x, V_K_S2);
@@ -310,7 +310,7 @@ void lanes_gaussian_sampler_s2(int64_t *sample, uint32_t slen, aes256ctr_ctx *ct
 				v_b_in = _mm256_add_epi64(v_z, v_x);
 				v_b_in = _mm256_mul_epu32(v_b_in, v_y1);
 				bernoulli_sampler(b, v_b_in, r1 + BASE_TABLE_SIZE, V_K_S2_2_INV);
-				
+
 				r1 = r + (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE);
 				v_x = cdt_sampler(r1);
 				v_x = _mm256_mul_epu32(v_x, V_K_S2);
@@ -323,11 +323,11 @@ void lanes_gaussian_sampler_s2(int64_t *sample, uint32_t slen, aes256ctr_ctx *ct
 
 				i = 0;
 			}
-			
+
 			k = (r[2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE) + UNIFORM_REJ_S2 * UNIFORM_SIZE_S2] >> i) & 0x1;
-			i++;			
+			i++;
 		} while (1 ^ ((b[i - 1] & ((z[i - 1] | -z[i - 1]) | (k | -k))) >> 63)); /* rejection condition: b=0 or ((b=1) && (z=0) && (k=0)) */
-		
+
 		sample[j++] = z[i - 1] * (1 ^ ((-k) & 0xfffffffffffffffe)); /* sample=z*(-1)^k */
 	}
 }

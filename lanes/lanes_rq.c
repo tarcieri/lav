@@ -15,7 +15,7 @@ void lanes_rq_ntt(LANES_Rq *a)
 	{
 		u = lanes_modq_plantard_convert(a->poly[i]);
 		v = lanes_modq_plantard_const(a->poly[i + (LANES_DHAT >> 1)], zeta_rq[1]);
-		
+
 		a->poly[i] = lanes_con_sub(u + v, lanes_q);
 		a->poly[i + (LANES_DHAT >> 1)] = lanes_con_add(u - v, lanes_q);
 	}
@@ -32,7 +32,7 @@ void lanes_rq_ntt(LANES_Rq *a)
 			{
 				u = a->poly[j];
 				v = lanes_modq_plantard_const(a->poly[j + t], zeta_rq[m + i]);
-				
+
 				a->poly[j] = lanes_con_sub(u + v, lanes_q);
 				a->poly[j + t] = lanes_con_add(u - v, lanes_q);
 			}
@@ -43,7 +43,7 @@ void lanes_rq_ntt(LANES_Rq *a)
 void lanes_rq_intt(LANES_Rq *a)
 {
 	size_t t = lanes_subring_size, m, i, j, j_first, j_last, h;
-	uint64_t u, v; 
+	uint64_t u, v;
 
 	for (m = LANES_L; m > 2; m >>= 1)
 	{
@@ -54,10 +54,10 @@ void lanes_rq_intt(LANES_Rq *a)
 			j_last = j_first + t;
 			for (j = j_first; j < j_last; j++)
 			{
-				/* butterfly: (u,v)-->(u+v, (u-v)*omega) */	
+				/* butterfly: (u,v)-->(u+v, (u-v)*omega) */
 				u = a->poly[j];
 				v = a->poly[j + t];
-				
+
 				a->poly[j] = lanes_con_sub(u + v, lanes_q);
 				a->poly[j + t] = lanes_modq_plantard_const(lanes_con_add(u - v, lanes_q), zeta_rq_inv[h + i]);
 			}
@@ -65,12 +65,12 @@ void lanes_rq_intt(LANES_Rq *a)
 		}
 		t <<= 1;
 	}
-	
+
 	for (j = 0; j < (LANES_DHAT >> 1); j++)
 	{
 		u = a->poly[j];
 		v = a->poly[j + (LANES_DHAT >> 1)];
-		
+
 		a->poly[j] = lanes_modq_plantard_const(lanes_con_sub(u + v, lanes_q), l_inv);
 		a->poly[j + (LANES_DHAT >> 1)] = lanes_modq_plantard_const(lanes_con_add(u - v, lanes_q), zeta_rq_inv[1]);
 	}
@@ -96,7 +96,7 @@ void lanes_rq_mul(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b)
 {
 	size_t i;
 	int64_t buf[LANES_DHAT];
-	
+
 	for (i = 0; i < (LANES_L >> 1); i++)
 	{
 		mul_4_plus(buf + i * lanes_subring_size * 2, a->poly + i * lanes_subring_size * 2, b->poly + i * lanes_subring_size * 2, zeta_rq[(LANES_L >> 1) + i]);
@@ -111,7 +111,7 @@ void lanes_rq_mul(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b)
 void lanes_rq_add_nomodq(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b)
 {
 	size_t i;
-	
+
 	for (i = 0; i < LANES_DHAT; i++)
 	{
 		out->poly[i] = a->poly[i] + b->poly[i];
@@ -121,7 +121,7 @@ void lanes_rq_add_nomodq(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b)
 void lanes_rq_sub_nomodq(LANES_Rq *out, const LANES_Rq *a, const LANES_Rq *b)
 {
 	size_t i;
-	
+
 	for (i = 0; i < LANES_DHAT; i++)
 	{
 		out->poly[i] = a->poly[i] - b->poly[i] + lanes_q;
@@ -132,9 +132,9 @@ static inline void lanes_rq_inner_product_nomodq(LANES_Rq *out, const LANES_Rq *
 {
 	size_t i;
 	LANES_Rq buf;
-	
+
 	lanes_rq_mul(out, a, b);
-	
+
 	for (i = 1; i < len; i++)
 	{
 		lanes_rq_mul(&buf, a + i, b + i);
