@@ -24,6 +24,11 @@ static inline uint64_t lanes_modq(uint64_t a)
 	return lanes_modq_plantard_const(a, lanes_plantard_r);
 }
 
+static inline uint64_t lanes_modq_plantard_convert(uint64_t a)
+{
+	return lanes_modq_plantard_const(a, lanes_plantard_convert_factor);
+}
+
 static inline uint64_t lanes_mod7(uint16_t a)
 {
     uint16_t c = a * 9363;

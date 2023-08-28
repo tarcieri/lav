@@ -13,7 +13,7 @@ void lanes_rq_ntt(LANES_Rq *a)
 
 	for (i = 0; i < LANES_DHAT >> 1; i++)
 	{
-		u = lanes_modq_plantard_const(a->poly[i], lanes_plantard_convert_factor);
+		u = lanes_modq_plantard_convert(a->poly[i]);
 		v = lanes_modq_plantard_const(a->poly[i + (LANES_DHAT >> 1)], zeta_rq[1]);
 		
 		a->poly[i] = lanes_con_sub(u + v, lanes_q);
