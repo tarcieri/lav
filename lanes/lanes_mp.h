@@ -23,7 +23,7 @@ typedef struct
 	LANES_Rq *tN;
 	LANES_Rq *alpha;
 	LANES_Rq *v;
-} LANES_MP_PROVE;
+} LANES_MP_PROOF;
 
 typedef struct
 {

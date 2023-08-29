@@ -31,9 +31,9 @@ typedef struct {
 	LANES_Rq *v_prime;
 	LANES_Rq *c;
 	LANES_Rq *z;
-} LANES_PROVE;
-void lanes_prove(LANES_PROVE *out, const LANES_PP *pp, const void (*lanes_mp_prove)(void *, const void *), const LANES_ULP *ulp, const LANES_Rq *r, const int64_t *m, const size_t m_alpha1, const size_t m_alpha2, aes256ctr_ctx *ctx);
+} LANES_PROOF;
+void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_prove)(void *, const void *), const LANES_ULP *ulp, const LANES_Rq *r, const int64_t *m, const size_t m_alpha1, const size_t m_alpha2, aes256ctr_ctx *ctx);
 
-int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const LANES_ULP *ulp, const LANES_COM *com, const LANES_PROVE *pi, const size_t m_alpha1, const size_t m_alpha2);
+int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const LANES_ULP *ulp, const LANES_COM *com, const LANES_PROOF *pi, const size_t m_alpha1, const size_t m_alpha2);
 
 #endif

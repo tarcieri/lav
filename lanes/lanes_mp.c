@@ -5,7 +5,7 @@
 void lanes_mp_prove(void *mp_out, const void *mp_in)
 {
     LANES_MP_PROVE_IN *in = (LANES_MP_PROVE_IN *)mp_in;
-    LANES_MP_PROVE *out = (LANES_MP_PROVE *)mp_out;
+    LANES_MP_PROOF *out = (LANES_MP_PROOF *)mp_out;
 
     LANES_Rq alpha_b_y[LANES_N];
     LANES_Rq alpha_b_y_2[LANES_N];

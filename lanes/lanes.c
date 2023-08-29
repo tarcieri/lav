@@ -70,7 +70,7 @@ void lanes_com(LANES_COM *out, LANES_Rq *r, const LANES_PP *pp, const int64_t *m
 	}
 }
 
-void lanes_prove(LANES_PROVE *out, const LANES_PP *pp, const void (*lanes_mp_prove)(void *, const void *), const LANES_ULP *ulp, const LANES_Rq *r, const int64_t *m, const size_t m_alpha1, const size_t m_alpha2, aes256ctr_ctx *ctx)
+void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_prove)(void *, const void *), const LANES_ULP *ulp, const LANES_Rq *r, const int64_t *m, const size_t m_alpha1, const size_t m_alpha2, aes256ctr_ctx *ctx)
 {
 	LANES_Rq g;
 	LANES_Rq r_ntt[LANES_SECRET_DIM];
@@ -129,7 +129,7 @@ void lanes_prove(LANES_PROVE *out, const LANES_PP *pp, const void (*lanes_mp_pro
 		.y = y,
 		.b_y = b_y,
 	};
-	LANES_MP_PROVE mp_prove = {
+	LANES_MP_PROOF mp_prove = {
 		.tN = out->tN + 1,
 		.alpha = out->alpha,
 		.v = out->v,
@@ -201,7 +201,7 @@ void lanes_prove(LANES_PROVE *out, const LANES_PP *pp, const void (*lanes_mp_pro
 }
 
 static const uint64_t z_norm2_bound = 403616040;
-int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const LANES_ULP *ulp, const LANES_COM *com, const LANES_PROVE *pi, const size_t m_alpha1, const size_t m_alpha2)
+int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const LANES_ULP *ulp, const LANES_COM *com, const LANES_PROOF *pi, const size_t m_alpha1, const size_t m_alpha2)
 {
 	LANES_Rq c_ntt;
 	LANES_Rq B0z;
