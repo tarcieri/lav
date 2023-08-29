@@ -6,7 +6,7 @@ liblanes.a: $(OBJS)
 	ranlib $@
 
 %.o : %.c
-	gcc $(CFLAGS) -o $@ -c $< 
+	gcc $(CFLAGS) -o $@ -c $<
 
 aes256ctr.o: aes256ctr.h
 gaussian_avx.o: gaussian_avx.h
