@@ -1,5 +1,5 @@
-#ifndef _H_MP
-#define _H_MP
+#ifndef _H_LANES_MP
+#define _H_LANES_MP
 
 void lanes_mp_prove(void *mp_out, const void *mp_in);
 int lanes_mp_ver(const void *mp);

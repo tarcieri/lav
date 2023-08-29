@@ -2,7 +2,7 @@
 #include "lanes_sampler.h"
 #include "gaussian_avx.h"
 #include "lanes_mod.h"
-#include "mp.h"
+#include "lanes_mp.h"
 
 void lanes_gen(LANES_Rq B0[][LANES_SECRET_DIM], LANES_Rq b[][LANES_SECRET_DIM], aes256ctr_ctx *ctx)
 {
