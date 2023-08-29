@@ -39,5 +39,17 @@ void lanes_rq_inner_product_B0(LANES_Rq *out, const LANES_Rq *B0vec, const LANES
 void lanes_rq_inner_product_nomodq_b(LANES_Rq *out, const LANES_Rq *bvec, const LANES_Rq *x, const size_t index);
 void lanes_rq_inner_product_b(LANES_Rq *out, const LANES_Rq *bvec, const LANES_Rq *x, const size_t index);
 
+static inline int check_rq_equal(const LANES_Rq *a, const LANES_Rq *b)
+{
+	size_t i;
+	for (i = 0; i < LANES_DHAT; i++)
+	{
+		if (a->poly[i] != b->poly[i])
+		{
+			return 0;
+		}
+	}
+	return 1;
+}
 
 #endif
