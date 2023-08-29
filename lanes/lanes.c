@@ -117,11 +117,11 @@ void lanes_prove(LANES_Rq *tN, LANES_Rq *w, LANES_Rq *alpha, int64_t *gamma, LAN
 
 	lanes_sampler_rq_1d(alpha, m_alpha2 - m_alpha1, ctx);
 
-	lanes_rq_inner_product_nomodq_b(tN + 1, b[LANES_N + 1], r_ntt, LANES_N + 1);
 	for (i = 0; i < LANES_N; i++)
 	{
 		lanes_rq_inner_product_b(b_y + i, b[i], y, i);
 	}
+	lanes_rq_inner_product_nomodq_b(tN + 1, b[LANES_N + 1], r_ntt, LANES_N + 1);
 	for (i = m_alpha1; i < m_alpha2; i++)
 	{
 		lanes_rq_mul(alpha_b_y + i, alpha + i - m_alpha1, b_y + i);
@@ -159,24 +159,6 @@ void lanes_prove(LANES_Rq *tN, LANES_Rq *w, LANES_Rq *alpha, int64_t *gamma, LAN
 		lanes_rq_add_nomodq(v, v, &buf);
 	}
 	lanes_rq_modq(v);
-
-	lanes_sampler_c(c, ctx);
-	for (i = 0; i < LANES_DHAT; i++)
-	{
-		c_ntt.poly[i] = lanes_con_add(c->poly[i], lanes_q);
-	}
-	lanes_rq_ntt(&c_ntt);
-
-	for (i = 0; i < LANES_SECRET_DIM; i++)
-	{
-		lanes_rq_mul(&buf, &c_ntt, r_ntt + i);
-		lanes_rq_add(z + i, y + i, &buf);
-		lanes_rq_intt(z + i);
-		for (j = 0; j < LANES_DHAT; j++)
-		{
-			z[i].poly[j] -= ((-(((uint64_t)1) ^ ((z[i].poly[j] - (lanes_q + 1) / 2) >> 63))) & lanes_q);
-		}
-	}
 
 	lanes_sampler_rq(gamma, Am, ctx);
 
@@ -222,6 +204,24 @@ void lanes_prove(LANES_Rq *tN, LANES_Rq *w, LANES_Rq *alpha, int64_t *gamma, LAN
 		}
 	}
 	lanes_rq_modq(v_prime);
+
+	lanes_sampler_c(c, ctx);
+	for (i = 0; i < LANES_DHAT; i++)
+	{
+		c_ntt.poly[i] = lanes_con_add(c->poly[i], lanes_q);
+	}
+	lanes_rq_ntt(&c_ntt);
+
+	for (i = 0; i < LANES_SECRET_DIM; i++)
+	{
+		lanes_rq_mul(&buf, &c_ntt, r_ntt + i);
+		lanes_rq_add(z + i, y + i, &buf);
+		lanes_rq_intt(z + i);
+		for (j = 0; j < LANES_DHAT; j++)
+		{
+			z[i].poly[j] -= ((-(((uint64_t)1) ^ ((z[i].poly[j] - (lanes_q + 1) / 2) >> 63))) & lanes_q);
+		}
+	}
 }
 
 static inline int check_rq_equal(const LANES_Rq *a, const LANES_Rq *b)
@@ -293,14 +293,14 @@ int lanes_ver(const LANES_Rq *t0, const LANES_Rq *t, const LANES_Rq *tN, const L
 		}
 	}
 
-	lanes_rq_inner_product_nomodq_b(&f, b[LANES_N + 2], z_ntt, LANES_N + 2);
-	lanes_rq_mul(&buf, &c_ntt, tN + 2);
-	lanes_rq_sub(&f, &f, &buf);
-	lanes_rq_mul(&f_sum, &c_ntt, &f);
 	for (i = 0; i < LANES_N; i++)
 	{
 		lanes_rq_inner_product_b(b_z + i, b[i], z_ntt, i);
 	}
+	lanes_rq_inner_product_nomodq_b(&f, b[LANES_N + 2], z_ntt, LANES_N + 2);
+	lanes_rq_mul(&buf, &c_ntt, tN + 2);
+	lanes_rq_sub(&f, &f, &buf);
+	lanes_rq_mul(&f_sum, &c_ntt, &f);
 	for (i = m_alpha1; i < m_alpha2; i++)
 	{
 		lanes_rq_mul(&buf, &c_ntt, t + i);
@@ -368,12 +368,6 @@ int lanes_ver(const LANES_Rq *t0, const LANES_Rq *t, const LANES_Rq *tN, const L
 		}
 	}
 
-	for (i = 0; i < LANES_DHAT; i++)
-	{
-		v_prime_rhs.poly[i] = lanes_modq(tau.poly[i] + tN[0].poly[i] + lanes_q - h->poly[i]);
-	}
-	lanes_rq_mul(&v_prime_rhs, &c_ntt, &v_prime_rhs);
-	lanes_rq_add(&v_prime_rhs, v_prime, &v_prime_rhs);
 	lanes_rq_inner_product_nomodq_b(&v_prime_lhs, b[LANES_N], z_ntt, LANES_N);
 	for (i = 0; i < LANES_N; i++)
 	{
@@ -386,6 +380,12 @@ int lanes_ver(const LANES_Rq *t0, const LANES_Rq *t, const LANES_Rq *tN, const L
 		}
 	}
 	lanes_rq_modq(&v_prime_lhs);
+	for (i = 0; i < LANES_DHAT; i++)
+	{
+		v_prime_rhs.poly[i] = lanes_modq(tau.poly[i] + tN[0].poly[i] + lanes_q - h->poly[i]);
+	}
+	lanes_rq_mul(&v_prime_rhs, &c_ntt, &v_prime_rhs);
+	lanes_rq_add(&v_prime_rhs, v_prime, &v_prime_rhs);
 	if (!check_rq_equal(&v_prime_lhs, &v_prime_rhs))
 	{
 		return 0;
