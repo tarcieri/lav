@@ -17,10 +17,14 @@
 /* the closest integer k such that k*sigma_0=sigma */
 #define BINARY_SAMPLER_K_S1 7
 #define BINARY_SAMPLER_K_S2 308
+#define BINARY_SAMPLER_K_PHIETA_M 1227652LL
+#define BINARY_SAMPLER_K_PHIETA 231489LL
 
 /* -1/k^2 */
 #define BINARY_SAMPLER_K_S1_2_INV (-1.0/(BINARY_SAMPLER_K_S1 * BINARY_SAMPLER_K_S1))
 #define BINARY_SAMPLER_K_S2_2_INV (-1.0/(BINARY_SAMPLER_K_S2 * BINARY_SAMPLER_K_S2))
+#define BINARY_SAMPLER_K_PHIETA_M_2_INV (-1.0/(BINARY_SAMPLER_K_PHIETA_M * BINARY_SAMPLER_K_PHIETA_M))
+#define BINARY_SAMPLER_K_PHIETA_2_INV (-1.0/(BINARY_SAMPLER_K_PHIETA * BINARY_SAMPLER_K_PHIETA))
 
 #define EXP_MANTISSA_PRECISION 52
 #define EXP_MANTISSA_MASK ((1LL << EXP_MANTISSA_PRECISION) - 1)
@@ -34,6 +38,10 @@
 #define UNIFORM_REJ_S1 34
 #define UNIFORM_SIZE_S2 3
 #define UNIFORM_REJ_S2 17
+#define UNIFORM_SIZE_PHIETA_M 5
+#define UNIFORM_REJ_PHIETA_M 15
+#define UNIFORM_SIZE_PHIETA 4
+#define UNIFORM_REJ_PHIETA 18
 
 #define BASE_TABLE_SIZE (4 * CDT_ENTRY_SIZE)
 #define BERNOULLI_TABLE_SIZE (4 * BERNOULLI_ENTRY_SIZE)
@@ -53,6 +61,8 @@ static const __m256i V_CDT_LOW_MASK = {CDT_LOW_MASK, CDT_LOW_MASK, CDT_LOW_MASK,
 
 static const __m256i V_K_S1 = {BINARY_SAMPLER_K_S1, BINARY_SAMPLER_K_S1, BINARY_SAMPLER_K_S1, BINARY_SAMPLER_K_S1};
 static const __m256i V_K_S2 = {BINARY_SAMPLER_K_S2, BINARY_SAMPLER_K_S2, BINARY_SAMPLER_K_S2, BINARY_SAMPLER_K_S2};
+static const __m256i V_K_PHIETA_M = {BINARY_SAMPLER_K_PHIETA_M, BINARY_SAMPLER_K_PHIETA_M, BINARY_SAMPLER_K_PHIETA_M, BINARY_SAMPLER_K_PHIETA_M};
+static const __m256i V_K_PHIETA = {BINARY_SAMPLER_K_PHIETA, BINARY_SAMPLER_K_PHIETA, BINARY_SAMPLER_K_PHIETA, BINARY_SAMPLER_K_PHIETA};
 
 /* coefficients of the exp evaluation polynomial */
 static const __m256i EXP_COFF[] = {{0x3e833b70ffa2c5d4, 0x3e833b70ffa2c5d4, 0x3e833b70ffa2c5d4, 0x3e833b70ffa2c5d4},
@@ -78,9 +88,13 @@ static const __m256i V_DOUBLE_ONE = {DOUBLE_ONE, DOUBLE_ONE, DOUBLE_ONE, DOUBLE_
 
 static const __m256d V_K_S1_2_INV = {BINARY_SAMPLER_K_S1_2_INV, BINARY_SAMPLER_K_S1_2_INV, BINARY_SAMPLER_K_S1_2_INV, BINARY_SAMPLER_K_S1_2_INV};
 static const __m256d V_K_S2_2_INV = {BINARY_SAMPLER_K_S2_2_INV, BINARY_SAMPLER_K_S2_2_INV, BINARY_SAMPLER_K_S2_2_INV, BINARY_SAMPLER_K_S2_2_INV};
+static const __m256d V_K_PHIETA_M_2_INV = {BINARY_SAMPLER_K_PHIETA_M_2_INV, BINARY_SAMPLER_K_PHIETA_M_2_INV, BINARY_SAMPLER_K_PHIETA_M_2_INV, BINARY_SAMPLER_K_PHIETA_M_2_INV};
+static const __m256d V_K_PHIETA_2_INV = {BINARY_SAMPLER_K_PHIETA_2_INV, BINARY_SAMPLER_K_PHIETA_2_INV, BINARY_SAMPLER_K_PHIETA_2_INV, BINARY_SAMPLER_K_PHIETA_2_INV};
 
 #define NBLOCKS_S1 ((2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE) + UNIFORM_REJ_S1 * UNIFORM_SIZE_S1 + AES256CTR_BLOCKBYTES) / AES256CTR_BLOCKBYTES)
 #define NBLOCKS_S2 ((2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE) + UNIFORM_REJ_S2 * UNIFORM_SIZE_S2 + AES256CTR_BLOCKBYTES) / AES256CTR_BLOCKBYTES)
+#define NBLOCKS_PHIETA_M ((2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE) + UNIFORM_REJ_PHIETA_M * UNIFORM_SIZE_PHIETA_M + AES256CTR_BLOCKBYTES) / AES256CTR_BLOCKBYTES)
+#define NBLOCKS_PHIETA ((2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE) + UNIFORM_REJ_PHIETA * UNIFORM_SIZE_PHIETA + AES256CTR_BLOCKBYTES) / AES256CTR_BLOCKBYTES)
 
 /* constant time CDT sampler */
 static inline __m256i cdt_sampler(unsigned char *r)
@@ -221,6 +235,50 @@ static inline void uniform_sampler_s2(unsigned char *r, __m256i *y1, __m256i *y2
 	*y2 = _mm256_load_si256((__m256i *)(sample + 4));
 }
 
+static const uint64_t uniform_sampler_phieta_m_check = 1099510911892ULL;
+static inline void uniform_sampler_phieta_m(unsigned char *r, __m256i *y1, __m256i *y2)
+{
+	uint64_t sample[8] __attribute__ ((aligned (32)));
+	uint32_t i = 0, j = 0;
+	uint64_t x;
+
+	while (j < 8)
+	{
+		do
+		{	/* we ignore the low probability of rerunning the PRG */
+			x = lanes_load_40(r);
+			r += 5;
+		} while (1 ^ (lanes_ct_lt(x, uniform_sampler_phieta_m_check) >> 63));
+
+		sample[j++] = lanes_mod1227652(x);
+	}
+
+	*y1 = _mm256_load_si256((__m256i *)(sample));
+	*y2 = _mm256_load_si256((__m256i *)(sample + 4));
+}
+
+static const uint32_t uniform_sampler_phieta_check = 4294815417;
+static inline void uniform_sampler_phieta(unsigned char *r, __m256i *y1, __m256i *y2)
+{
+	uint64_t sample[8] __attribute__ ((aligned (32)));
+	uint32_t i = 0, j = 0;
+	uint64_t x;
+
+	while (j < 8)
+	{
+		do
+		{	/* we ignore the low probability of rerunning the PRG */
+			x = lanes_load_32(r);
+			r += 4;
+		} while (1 ^ (lanes_ct_lt(x, uniform_sampler_phieta_check) >> 63));
+
+		sample[j++] = lanes_mod231489(x);
+	}
+
+	*y1 = _mm256_load_si256((__m256i *)(sample));
+	*y2 = _mm256_load_si256((__m256i *)(sample + 4));
+}
+
 /* binary sampling algorithm
  * we compute 8 samples every time by using the AVX2,
  * then do the rejection */
@@ -325,6 +383,114 @@ void lanes_gaussian_sampler_s2(int64_t *sample, uint32_t slen, aes256ctr_ctx *ct
 			}
 
 			k = (r[2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE) + UNIFORM_REJ_S2 * UNIFORM_SIZE_S2] >> i) & 0x1;
+			i++;
+		} while (1 ^ ((b[i - 1] & ((z[i - 1] | -z[i - 1]) | (k | -k))) >> 63)); /* rejection condition: b=0 or ((b=1) && (z=0) && (k=0)) */
+
+		sample[j++] = z[i - 1] * (1 ^ ((-k) & 0xfffffffffffffffe)); /* sample=z*(-1)^k */
+	}
+}
+
+void lanes_gaussian_sampler_phieta_m(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
+{
+	__m256i v_x, v_y1, v_y2, v_z, v_b_in;
+	uint64_t z[8] __attribute__ ((aligned (32)));
+	uint64_t b[8] __attribute__ ((aligned (32)));
+
+	unsigned char r[NBLOCKS_PHIETA_M * AES256CTR_BLOCKBYTES] __attribute__ ((aligned (32)));
+	unsigned char *r1;
+
+	uint32_t i = 8, j = 0;
+	uint64_t k;
+
+	while (j < slen)
+	{
+		do
+		{
+			if (i == 8)
+			{
+				/* x<--D_sigma_0, y<--U([0,k-1]), z=kx+y */
+				aes256ctr_squeezeblocks(r, NBLOCKS_PHIETA_M, ctx);
+
+				uniform_sampler_phieta_m(r + 2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE), &v_y1, &v_y2);
+
+				r1 = r;
+				v_x = cdt_sampler(r1);
+				v_x = _mm256_mul_epu32(v_x, V_K_PHIETA_M);
+				v_z = _mm256_add_epi64(v_x, v_y1);
+				_mm256_store_si256((__m256i *)(z), v_z);
+				/* b<--Bernoulli(exp(-y(y+2kx)/2sigma_0^2)) */
+				v_b_in = _mm256_add_epi64(v_z, v_x);
+				v_b_in = _mm256_mul_epu32(v_b_in, v_y1);
+				bernoulli_sampler(b, v_b_in, r1 + BASE_TABLE_SIZE, V_K_PHIETA_M_2_INV);
+
+				r1 = r + (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE);
+				v_x = cdt_sampler(r1);
+				v_x = _mm256_mul_epu32(v_x, V_K_PHIETA_M);
+				v_z = _mm256_add_epi64(v_x, v_y2);
+				_mm256_store_si256((__m256i *)(z + 4), v_z);
+				/* b<--Bernoulli(exp(-y(y+2kx)/2sigma_0^2)) */
+				v_b_in = _mm256_add_epi64(v_z, v_x);
+				v_b_in = _mm256_mul_epu32(v_b_in, v_y2);
+				bernoulli_sampler(b + 4, v_b_in, r1 + BASE_TABLE_SIZE, V_K_PHIETA_M_2_INV);
+
+				i = 0;
+			}
+
+			k = (r[2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE) + UNIFORM_REJ_PHIETA_M * UNIFORM_SIZE_PHIETA_M] >> i) & 0x1;
+			i++;
+		} while (1 ^ ((b[i - 1] & ((z[i - 1] | -z[i - 1]) | (k | -k))) >> 63)); /* rejection condition: b=0 or ((b=1) && (z=0) && (k=0)) */
+
+		sample[j++] = z[i - 1] * (1 ^ ((-k) & 0xfffffffffffffffe)); /* sample=z*(-1)^k */
+	}
+}
+
+void lanes_gaussian_sampler_phieta(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
+{
+	__m256i v_x, v_y1, v_y2, v_z, v_b_in;
+	uint64_t z[8] __attribute__ ((aligned (32)));
+	uint64_t b[8] __attribute__ ((aligned (32)));
+
+	unsigned char r[NBLOCKS_PHIETA * AES256CTR_BLOCKBYTES] __attribute__ ((aligned (32)));
+	unsigned char *r1;
+
+	uint32_t i = 8, j = 0;
+	uint64_t k;
+
+	while (j < slen)
+	{
+		do
+		{
+			if (i == 8)
+			{
+				/* x<--D_sigma_0, y<--U([0,k-1]), z=kx+y */
+				aes256ctr_squeezeblocks(r, NBLOCKS_PHIETA, ctx);
+
+				uniform_sampler_phieta(r + 2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE), &v_y1, &v_y2);
+
+				r1 = r;
+				v_x = cdt_sampler(r1);
+				v_x = _mm256_mul_epu32(v_x, V_K_PHIETA);
+				v_z = _mm256_add_epi64(v_x, v_y1);
+				_mm256_store_si256((__m256i *)(z), v_z);
+				/* b<--Bernoulli(exp(-y(y+2kx)/2sigma_0^2)) */
+				v_b_in = _mm256_add_epi64(v_z, v_x);
+				v_b_in = _mm256_mul_epu32(v_b_in, v_y1);
+				bernoulli_sampler(b, v_b_in, r1 + BASE_TABLE_SIZE, V_K_PHIETA_2_INV);
+
+				r1 = r + (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE);
+				v_x = cdt_sampler(r1);
+				v_x = _mm256_mul_epu32(v_x, V_K_PHIETA);
+				v_z = _mm256_add_epi64(v_x, v_y2);
+				_mm256_store_si256((__m256i *)(z + 4), v_z);
+				/* b<--Bernoulli(exp(-y(y+2kx)/2sigma_0^2)) */
+				v_b_in = _mm256_add_epi64(v_z, v_x);
+				v_b_in = _mm256_mul_epu32(v_b_in, v_y2);
+				bernoulli_sampler(b + 4, v_b_in, r1 + BASE_TABLE_SIZE, V_K_PHIETA_2_INV);
+
+				i = 0;
+			}
+
+			k = (r[2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE) + UNIFORM_REJ_PHIETA * UNIFORM_SIZE_PHIETA] >> i) & 0x1;
 			i++;
 		} while (1 ^ ((b[i - 1] & ((z[i - 1] | -z[i - 1]) | (k | -k))) >> 63)); /* rejection condition: b=0 or ((b=1) && (z=0) && (k=0)) */
 

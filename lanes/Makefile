@@ -9,7 +9,7 @@ liblanes.a: $(OBJS)
 %.o : %.c
 	gcc $(CFLAGS) $(INC) -o $@ -c $<
 
-gaussian_avx.o: gaussian_avx.h
+gaussian_avx.o: gaussian_avx.h lanes_mod.h
 lanes.o: lanes.h lanes_mp.h lanes_sampler.h gaussian_avx.h lanes_mod.h lanes_rq.h
 lanes_mp.o: lanes_mp.h lanes_rq.h lanes_sampler.h lanes_mod.h
 lanes_rq.o: lanes_rq.h lanes_mod.h
