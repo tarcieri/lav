@@ -44,11 +44,6 @@ static inline uint16_t lanes_mod7(const uint16_t a)
 	return (((c >> 8) + 1) * 7) >> 8;
 }
 
-static inline uint32_t lanes_mod231489(const uint32_t a)
-{
-	return lanes_plantard_const(a, 79687346153423ULL, 231489);
-}
-
 static inline uint64_t lanes_con_sub(const uint64_t x, const uint64_t q)
 {
 	return x - ((-(1 ^ ((x - q) >> 63))) & q);
@@ -79,6 +74,11 @@ static inline uint16_t lanes_mod308(const uint32_t x)
 static inline uint32_t lanes_mod1227652(const uint64_t x)
 {
 	return lanes_barrett(x, 895621, 40, 1227652);
+}
+
+static inline uint32_t lanes_mod258812(const uint64_t x)
+{
+	return lanes_barrett(x, 4248302, 40, 258812);
 }
 
 /* return (x < y) at the most significant bit */

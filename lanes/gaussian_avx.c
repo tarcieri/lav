@@ -18,7 +18,7 @@
 #define BINARY_SAMPLER_K_S1 7
 #define BINARY_SAMPLER_K_S2 308
 #define BINARY_SAMPLER_K_PHIETA_M 1227652LL
-#define BINARY_SAMPLER_K_PHIETA 231489LL
+#define BINARY_SAMPLER_K_PHIETA 258812LL
 
 /* -1/k^2 */
 #define BINARY_SAMPLER_K_S1_2_INV (-1.0/(BINARY_SAMPLER_K_S1 * BINARY_SAMPLER_K_S1))
@@ -40,8 +40,8 @@
 #define UNIFORM_REJ_S2 17
 #define UNIFORM_SIZE_PHIETA_M 5
 #define UNIFORM_REJ_PHIETA_M 15
-#define UNIFORM_SIZE_PHIETA 4
-#define UNIFORM_REJ_PHIETA 18
+#define UNIFORM_SIZE_PHIETA 5
+#define UNIFORM_REJ_PHIETA 15
 
 #define BASE_TABLE_SIZE (4 * CDT_ENTRY_SIZE)
 #define BERNOULLI_TABLE_SIZE (4 * BERNOULLI_ENTRY_SIZE)
@@ -257,7 +257,7 @@ static inline void uniform_sampler_phieta_m(unsigned char *r, __m256i *y1, __m25
 	*y2 = _mm256_load_si256((__m256i *)(sample + 4));
 }
 
-static const uint32_t uniform_sampler_phieta_check = 4294815417;
+static const uint64_t uniform_sampler_phieta_check = 1099511537224ULL;
 static inline void uniform_sampler_phieta(unsigned char *r, __m256i *y1, __m256i *y2)
 {
 	uint64_t sample[8] __attribute__ ((aligned (32)));
@@ -268,11 +268,11 @@ static inline void uniform_sampler_phieta(unsigned char *r, __m256i *y1, __m256i
 	{
 		do
 		{	/* we ignore the low probability of rerunning the PRG */
-			x = lanes_load_32(r);
-			r += 4;
+			x = lanes_load_40(r);
+			r += 5;
 		} while (1 ^ (lanes_ct_lt(x, uniform_sampler_phieta_check) >> 63));
 
-		sample[j++] = lanes_mod231489(x);
+		sample[j++] = lanes_mod258812(x);
 	}
 
 	*y1 = _mm256_load_si256((__m256i *)(sample));
