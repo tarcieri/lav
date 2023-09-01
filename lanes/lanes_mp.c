@@ -7,9 +7,9 @@ void lanes_mp_prove(void *mp_out, const void *mp_in)
     LANES_MP_PROVE_IN *in = (LANES_MP_PROVE_IN *)mp_in;
     LANES_MP_PROOF *out = (LANES_MP_PROOF *)mp_out;
 
-    LANES_Rq alpha_b_y[LANES_N];
-    LANES_Rq alpha_b_y_2[LANES_N];
-    LANES_Rq buf;
+    LANES_Rqhat alpha_b_y[LANES_N];
+    LANES_Rqhat alpha_b_y_2[LANES_N];
+    LANES_Rqhat buf;
 
     size_t i, j, k;
 
@@ -25,7 +25,7 @@ void lanes_mp_prove(void *mp_out, const void *mp_in)
             int64_t x = 3 * in->m[i * LANES_L + j];
             for (k = 0; k < LANES_DELTA; k++)
             {
-                out->tN[0].poly[j * LANES_DELTA + k] += 3 * lanes_q - x * alpha_b_y_2[i].poly[j * LANES_DELTA + k];
+                out->tN[0].poly[j * LANES_DELTA + k] += 3 * lanes_qhat - x * alpha_b_y_2[i].poly[j * LANES_DELTA + k];
             }
         }
     }
@@ -40,7 +40,7 @@ void lanes_mp_prove(void *mp_out, const void *mp_in)
             int64_t x = 3 * in->m[i * LANES_L + j] * in->m[i * LANES_L + j] - 1;
             for (k = 0; k < LANES_DELTA; k++)
             {
-                out->tN[1].poly[j * LANES_DELTA + k] += lanes_q + x * alpha_b_y[i].poly[j * LANES_DELTA + k];
+                out->tN[1].poly[j * LANES_DELTA + k] += lanes_qhat + x * alpha_b_y[i].poly[j * LANES_DELTA + k];
             }
         }
     }
@@ -59,8 +59,8 @@ int lanes_mp_ver(const void *mp)
 {
     LANES_MP_VER *in = (LANES_MP_VER *)mp;
 
-    LANES_Rq f, fc, f_sum;
-    LANES_Rq buf;
+    LANES_Rqhat f, fc, f_sum;
+    LANES_Rqhat buf;
 
     size_t i;
 
@@ -83,7 +83,7 @@ int lanes_mp_ver(const void *mp)
     lanes_rq_mul(&buf, in->c_ntt, in->tN);
     for (i = 0; i < LANES_DHAT; i++)
     {
-        f_sum.poly[i] = lanes_modq(f_sum.poly[i] + f.poly[i] + lanes_q - buf.poly[i]);
+        f_sum.poly[i] = lanes_modq(f_sum.poly[i] + f.poly[i] + lanes_qhat - buf.poly[i]);
     }
     if (!check_rq_equal(&f_sum, in->v))
     {

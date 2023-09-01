@@ -1,7 +1,7 @@
 #ifndef _H_LANES_MOD
 #define _H_LANES_MOD
 
-#include "lanes_rq.h"
+#include "lanes_rqhat.h"
 
 static const uint64_t lanes_plantard_convert_factor = 5855145954016288630ULL;
 static const uint64_t lanes_plantard_r = 274861388769ULL;
@@ -20,12 +20,12 @@ static inline uint64_t lanes_plantard_const(const uint64_t a, const uint64_t b, 
 
 static inline uint64_t lanes_modq_plantard(const uint64_t a, const uint64_t b)
 {
-	return lanes_plantard(a, b, 4458602998682878017ULL, lanes_q);
+	return lanes_plantard(a, b, 4458602998682878017ULL, lanes_qhat);
 }
 
 static inline uint64_t lanes_modq_plantard_const(const uint64_t a, const uint64_t b)
 {
-	return lanes_plantard_const(a, b, lanes_q);
+	return lanes_plantard_const(a, b, lanes_qhat);
 }
 
 static inline uint64_t lanes_modq(const uint64_t a)
