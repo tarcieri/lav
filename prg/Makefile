@@ -1,5 +1,5 @@
 CFLAGS = -O3 -march=native
-OBJS = aes256ctr.o
+OBJS = aes256ctr.o gaussian_avx.o
 
 libprg.a: $(OBJS)
 	ar ru $@ $^
@@ -9,6 +9,7 @@ libprg.a: $(OBJS)
 	gcc $(CFLAGS) -o $@ -c $<
 
 aes256ctr.o: aes256ctr.h
+gaussian_avx.o: gaussian_avx.h
 
 all: libprg.a
 

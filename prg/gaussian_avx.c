@@ -6,7 +6,6 @@
 
 #include "gaussian_avx.h"
 #include <x86intrin.h>
-#include "lanes_mod.h"
 
 #define CDT_ENTRY_SIZE 16
 #define CDT_LOW_MASK 0x7fffffffffffffff
@@ -191,8 +190,20 @@ static inline void bernoulli_sampler(uint64_t *b, __m256i x, unsigned char *r, c
 	_mm256_store_si256((__m256i *)(b), k);
 }
 
-/* make sure that Pr(rerun the PRG)<=2^(-128) */
+/* return (x < y) at the most significant bit */
+static inline uint64_t ct_lt(const uint64_t x, const uint64_t y)
+{
+	return x - y;
+}
+
 static const uint8_t uniform_sampler_s1_check = 252;
+static inline uint16_t mod7(const uint16_t a)
+{
+	uint16_t c = a * 9363;
+	return (((c >> 8) + 1) * 7) >> 8;
+}
+
+/* make sure that Pr(rerun the PRG)<=2^(-128) */
 static inline void uniform_sampler_s1(unsigned char *r, __m256i *y1, __m256i *y2)
 {
 	uint64_t sample[8] __attribute__ ((aligned (32)));
@@ -204,16 +215,43 @@ static inline void uniform_sampler_s1(unsigned char *r, __m256i *y1, __m256i *y2
 		do
 		{	/* we ignore the low probability of rerunning the PRG */
 			x = r[i++];
-		} while (1 ^ (lanes_ct_lt(x, uniform_sampler_s1_check) >> 63));
+		} while (1 ^ (ct_lt(x, uniform_sampler_s1_check) >> 63));
 
-		sample[j++] = lanes_mod7(x);
+		sample[j++] = mod7(x);
 	}
 
 	*y1 = _mm256_load_si256((__m256i *)(sample));
 	*y2 = _mm256_load_si256((__m256i *)(sample + 4));
 }
 
+static inline uint32_t load_24(const unsigned char *x)
+{
+	return ((uint32_t)(*x)) | (((uint32_t)(*(x + 1))) << 8) | (((uint32_t)(*(x + 2))) << 16);
+}
+
+static inline uint64_t con_sub(const uint64_t x, const uint64_t q)
+{
+	return x - ((-(1 ^ ((x - q) >> 63))) & q);
+}
+
+/* Barrett reduction
+ * Input: x < 2^k
+ * Output m = x % Q in [0, 2Q)
+ *
+ * b = floor(2^k/Q)
+ * t = floor((x * b) / 2^k), where t is an estimation of x / Q
+ * m = x - t * Q */
+static inline uint64_t barrett(const uint64_t x, const uint64_t b, const size_t shift, const uint64_t q)
+{
+	return con_sub(x - ((x * b) >> shift) * q, q);
+}
+
 static const uint32_t uniform_sampler_s2_check = 16777068;
+static inline uint16_t mod308(const uint32_t x)
+{
+	return barrett(x, 54471, 24, 308);
+}
+
 static inline void uniform_sampler_s2(unsigned char *r, __m256i *y1, __m256i *y2)
 {
 	uint64_t sample[8] __attribute__ ((aligned (32)));
@@ -224,18 +262,28 @@ static inline void uniform_sampler_s2(unsigned char *r, __m256i *y1, __m256i *y2
 	{
 		do
 		{	/* we ignore the low probability of rerunning the PRG */
-			x = lanes_load_24(r);
+			x = load_24(r);
 			r += 3;
-		} while (1 ^ (lanes_ct_lt(x, uniform_sampler_s2_check) >> 63));
+		} while (1 ^ (ct_lt(x, uniform_sampler_s2_check) >> 63));
 
-		sample[j++] = lanes_mod308(x);
+		sample[j++] = mod308(x);
 	}
 
 	*y1 = _mm256_load_si256((__m256i *)(sample));
 	*y2 = _mm256_load_si256((__m256i *)(sample + 4));
 }
 
+static inline uint64_t load_40(const unsigned char *x)
+{
+	return ((uint64_t)(*x)) | (((uint64_t)(*(x + 1))) << 8) | (((uint64_t)(*(x + 2))) << 16) | (((uint64_t)(*(x + 3))) << 24) | (((uint64_t)(*(x + 4))) << 32);
+}
+
 static const uint64_t uniform_sampler_phieta_m_check = 1099510911892ULL;
+static inline uint32_t mod1227652(const uint64_t x)
+{
+	return barrett(x, 895621, 40, 1227652);
+}
+
 static inline void uniform_sampler_phieta_m(unsigned char *r, __m256i *y1, __m256i *y2)
 {
 	uint64_t sample[8] __attribute__ ((aligned (32)));
@@ -246,11 +294,11 @@ static inline void uniform_sampler_phieta_m(unsigned char *r, __m256i *y1, __m25
 	{
 		do
 		{	/* we ignore the low probability of rerunning the PRG */
-			x = lanes_load_40(r);
+			x = load_40(r);
 			r += 5;
-		} while (1 ^ (lanes_ct_lt(x, uniform_sampler_phieta_m_check) >> 63));
+		} while (1 ^ (ct_lt(x, uniform_sampler_phieta_m_check) >> 63));
 
-		sample[j++] = lanes_mod1227652(x);
+		sample[j++] = mod1227652(x);
 	}
 
 	*y1 = _mm256_load_si256((__m256i *)(sample));
@@ -258,6 +306,11 @@ static inline void uniform_sampler_phieta_m(unsigned char *r, __m256i *y1, __m25
 }
 
 static const uint64_t uniform_sampler_phieta_check = 1099511537224ULL;
+static inline uint32_t mod258812(const uint64_t x)
+{
+	return barrett(x, 4248302, 40, 258812);
+}
+
 static inline void uniform_sampler_phieta(unsigned char *r, __m256i *y1, __m256i *y2)
 {
 	uint64_t sample[8] __attribute__ ((aligned (32)));
@@ -268,11 +321,11 @@ static inline void uniform_sampler_phieta(unsigned char *r, __m256i *y1, __m256i
 	{
 		do
 		{	/* we ignore the low probability of rerunning the PRG */
-			x = lanes_load_40(r);
+			x = load_40(r);
 			r += 5;
-		} while (1 ^ (lanes_ct_lt(x, uniform_sampler_phieta_check) >> 63));
+		} while (1 ^ (ct_lt(x, uniform_sampler_phieta_check) >> 63));
 
-		sample[j++] = lanes_mod258812(x);
+		sample[j++] = mod258812(x);
 	}
 
 	*y1 = _mm256_load_si256((__m256i *)(sample));
@@ -282,7 +335,7 @@ static inline void uniform_sampler_phieta(unsigned char *r, __m256i *y1, __m256i
 /* binary sampling algorithm
  * we compute 8 samples every time by using the AVX2,
  * then do the rejection */
-void lanes_gaussian_sampler_s1(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
+void gaussian_sampler_s1(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
 {
 	__m256i v_x, v_y1, v_y2, v_z, v_b_in;
 	uint64_t z[8] __attribute__ ((aligned (32)));
@@ -336,7 +389,7 @@ void lanes_gaussian_sampler_s1(int64_t *sample, uint32_t slen, aes256ctr_ctx *ct
 	}
 }
 
-void lanes_gaussian_sampler_s2(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
+void gaussian_sampler_s2(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
 {
 	__m256i v_x, v_y1, v_y2, v_z, v_b_in;
 	uint64_t z[8] __attribute__ ((aligned (32)));
@@ -390,7 +443,7 @@ void lanes_gaussian_sampler_s2(int64_t *sample, uint32_t slen, aes256ctr_ctx *ct
 	}
 }
 
-void lanes_gaussian_sampler_phieta_m(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
+void gaussian_sampler_phieta_m(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
 {
 	__m256i v_x, v_y1, v_y2, v_z, v_b_in;
 	uint64_t z[8] __attribute__ ((aligned (32)));
@@ -444,7 +497,7 @@ void lanes_gaussian_sampler_phieta_m(int64_t *sample, uint32_t slen, aes256ctr_c
 	}
 }
 
-void lanes_gaussian_sampler_phieta(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
+void gaussian_sampler_phieta(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
 {
 	__m256i v_x, v_y1, v_y2, v_z, v_b_in;
 	uint64_t z[8] __attribute__ ((aligned (32)));
