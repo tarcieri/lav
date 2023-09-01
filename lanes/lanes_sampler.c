@@ -19,10 +19,10 @@ static inline uint32_t lanes_sampler_zzq(uint8_t *buf, uint8_t **buf_head, size_
 		*buf_head += 4;
 		*buf_rem -= 4;
 	} while (1 ^ (lanes_ct_lt(x, sampler_zzq_check) >> 63));
-	return lanes_modq(x);
+	return lanes_modqhat(x);
 }
 
-void lanes_sampler_rq(int64_t *out, const size_t len, aes256ctr_ctx *ctx)
+void lanes_sampler_rqhat(int64_t *out, const size_t len, aes256ctr_ctx *ctx)
 {
 	size_t i;
 	uint8_t r[AES256CTR_BLOCKBYTES];
@@ -34,7 +34,7 @@ void lanes_sampler_rq(int64_t *out, const size_t len, aes256ctr_ctx *ctx)
 	}
 }
 
-void lanes_sampler_rq_1d(LANES_Rqhat *out, const size_t len, aes256ctr_ctx *ctx)
+void lanes_sampler_rqhat_1d(LANES_Rqhat *out, const size_t len, aes256ctr_ctx *ctx)
 {
 	size_t i, j;
 	uint8_t r[AES256CTR_BLOCKBYTES];

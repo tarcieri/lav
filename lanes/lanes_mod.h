@@ -18,24 +18,24 @@ static inline uint64_t lanes_plantard_const(const uint64_t a, const uint64_t b, 
 	return lanes_plantard(a, b, 1, q);
 }
 
-static inline uint64_t lanes_modq_plantard(const uint64_t a, const uint64_t b)
+static inline uint64_t lanes_modqhat_plantard(const uint64_t a, const uint64_t b)
 {
 	return lanes_plantard(a, b, 4458602998682878017ULL, lanes_qhat);
 }
 
-static inline uint64_t lanes_modq_plantard_const(const uint64_t a, const uint64_t b)
+static inline uint64_t lanes_modqhat_plantard_const(const uint64_t a, const uint64_t b)
 {
 	return lanes_plantard_const(a, b, lanes_qhat);
 }
 
-static inline uint64_t lanes_modq(const uint64_t a)
+static inline uint64_t lanes_modqhat(const uint64_t a)
 {
-	return lanes_modq_plantard_const(a, lanes_plantard_r);
+	return lanes_modqhat_plantard_const(a, lanes_plantard_r);
 }
 
-static inline uint64_t lanes_modq_plantard_convert(const uint64_t a)
+static inline uint64_t lanes_modqhat_plantard_convert(const uint64_t a)
 {
-	return lanes_modq_plantard_const(a, lanes_plantard_convert_factor);
+	return lanes_modqhat_plantard_const(a, lanes_plantard_convert_factor);
 }
 
 static inline uint64_t lanes_con_sub(const uint64_t x, const uint64_t q)

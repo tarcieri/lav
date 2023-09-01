@@ -26,20 +26,20 @@ typedef struct
 
 #define LANES_AN (LANES_N * LANES_L)
 
-void lanes_rq_ntt(LANES_Rqhat *a);
-void lanes_rq_intt(LANES_Rqhat *a);
-void lanes_rq_mul(LANES_Rqhat *out, const LANES_Rqhat *a, const LANES_Rqhat *b);
-void lanes_rq_add_nomodq(LANES_Rqhat *out, const LANES_Rqhat *a, const LANES_Rqhat *b);
-void lanes_rq_sub_nomodq(LANES_Rqhat *out, const LANES_Rqhat *a, const LANES_Rqhat *b);
-void lanes_rq_modq(LANES_Rqhat *a);
-void lanes_rq_add(LANES_Rqhat *out, const LANES_Rqhat *a, const LANES_Rqhat *b);
-void lanes_rq_sub(LANES_Rqhat *out, const LANES_Rqhat *a, const LANES_Rqhat *b);
-void lanes_rq_inner_product_nomodq_B0(LANES_Rqhat *out, const LANES_Rqhat *B0vec, const LANES_Rqhat *x, const size_t index);
-void lanes_rq_inner_product_B0(LANES_Rqhat *out, const LANES_Rqhat *B0vec, const LANES_Rqhat *x, const size_t index);
-void lanes_rq_inner_product_nomodq_b(LANES_Rqhat *out, const LANES_Rqhat *bvec, const LANES_Rqhat *x, const size_t index);
-void lanes_rq_inner_product_b(LANES_Rqhat *out, const LANES_Rqhat *bvec, const LANES_Rqhat *x, const size_t index);
+void lanes_rqhat_ntt(LANES_Rqhat *a);
+void lanes_rqhat_intt(LANES_Rqhat *a);
+void lanes_rqhat_mul(LANES_Rqhat *out, const LANES_Rqhat *a, const LANES_Rqhat *b);
+void lanes_rqhat_add_nomodqhat(LANES_Rqhat *out, const LANES_Rqhat *a, const LANES_Rqhat *b);
+void lanes_rqhat_sub_nomodqhat(LANES_Rqhat *out, const LANES_Rqhat *a, const LANES_Rqhat *b);
+void lanes_rqhat_modqhat(LANES_Rqhat *a);
+void lanes_rqhat_add(LANES_Rqhat *out, const LANES_Rqhat *a, const LANES_Rqhat *b);
+void lanes_rqhat_sub(LANES_Rqhat *out, const LANES_Rqhat *a, const LANES_Rqhat *b);
+void lanes_rqhat_inner_product_nomodqhat_B0(LANES_Rqhat *out, const LANES_Rqhat *B0vec, const LANES_Rqhat *x, const size_t index);
+void lanes_rqhat_inner_product_B0(LANES_Rqhat *out, const LANES_Rqhat *B0vec, const LANES_Rqhat *x, const size_t index);
+void lanes_rqhat_inner_product_nomodqhat_b(LANES_Rqhat *out, const LANES_Rqhat *bvec, const LANES_Rqhat *x, const size_t index);
+void lanes_rqhat_inner_product_b(LANES_Rqhat *out, const LANES_Rqhat *bvec, const LANES_Rqhat *x, const size_t index);
 
-static inline int check_rq_equal(const LANES_Rqhat *a, const LANES_Rqhat *b)
+static inline int check_rqhat_equal(const LANES_Rqhat *a, const LANES_Rqhat *b)
 {
 	size_t i;
 	for (i = 0; i < LANES_DHAT; i++)
