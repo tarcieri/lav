@@ -1,5 +1,5 @@
-#ifndef _H_LANES_RQ
-#define _H_LANES_RQ
+#ifndef _H_LANES_RQHAT
+#define _H_LANES_RQHAT
 
 #include <stdint.h>
 #include <stddef.h>
