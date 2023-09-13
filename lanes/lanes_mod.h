@@ -3,8 +3,6 @@
 
 #include "lanes_rqhat.h"
 
-static const uint64_t lanes_plantard_convert_factor = 5855145954016288630ULL;
-static const uint64_t lanes_plantard_r = 274861388769ULL;
 static const uint64_t lanes_plantard_factor = 21302177;
 
 static inline uint64_t lanes_plantard(const uint64_t a, const uint64_t b, const uint64_t r, const uint64_t q)
@@ -30,12 +28,12 @@ static inline uint64_t lanes_modqhat_plantard_const(const uint64_t a, const uint
 
 static inline uint64_t lanes_modqhat(const uint64_t a)
 {
-	return lanes_modqhat_plantard_const(a, lanes_plantard_r);
+	return lanes_modqhat_plantard_const(a, 274861388769ULL);
 }
 
 static inline uint64_t lanes_modqhat_plantard_convert(const uint64_t a)
 {
-	return lanes_modqhat_plantard_const(a, lanes_plantard_convert_factor);
+	return lanes_modqhat_plantard_const(a, 5855145954016288630ULL);
 }
 
 static inline uint64_t lanes_con_sub(const uint64_t x, const uint64_t q)
