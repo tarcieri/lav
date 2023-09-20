@@ -16,4 +16,6 @@ typedef struct
 	int64_t poly_p[LANES_PLUS_D];
 } LANES_PLUS_Rq;
 
+void lanes_plus_rq_mul(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b);
+
 #endif

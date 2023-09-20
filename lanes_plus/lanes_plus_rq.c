@@ -29,38 +29,38 @@ static void pack_32_mod_q0(int64_t *out, const int64_t *a)
 static void unpack_32_mod_q0(int64_t *out, const int64_t *a)
 {
 	const uint64_t q0 = lanes_plus_q0 * 1889;
-	out[0]=lane_plus_mod_q0((a[0]&131071)+q0-((a[18]>>22)|((a[19]&1023)<<7)));
-	out[1]=lane_plus_mod_q0(((a[0]>>17)|((a[1]&31)<<12))+q0-((a[19]>>10)&131071));
-	out[2]=lane_plus_mod_q0(((a[1]>>5)&131071)+q0-((a[19]>>27)|((a[20]&32767)<<2)));
-	out[3]=lane_plus_mod_q0(((a[1]>>22)|((a[2]&1023)<<7))+q0-((a[20]>>15)|((a[21]&7)<<14)));
-	out[4]=lane_plus_mod_q0(((a[2]>>10)&131071)+q0-((a[21]>>3)&131071));
-	out[5]=lane_plus_mod_q0(((a[2]>>27)|((a[3]&32767)<<2))+q0-((a[21]>>20)|((a[22]&255)<<9)));
-	out[6]=lane_plus_mod_q0(((a[3]>>15)|((a[4]&7)<<14))+q0-((a[22]>>8)&131071));
-	out[7]=lane_plus_mod_q0(((a[4]>>3)&131071)+q0-((a[22]>>25)|((a[23]&8191)<<4)));
-	out[8]=lane_plus_mod_q0(((a[4]>>20)|((a[5]&255)<<9))+q0-((a[23]>>13)|((a[24]&1)<<16)));
-	out[9]=lane_plus_mod_q0(((a[5]>>8)&131071)+q0-((a[24]>>1)&131071));
-	out[10]=lane_plus_mod_q0(((a[5]>>25)|((a[6]&8191)<<4))+q0-((a[24]>>18)|((a[25]&63)<<11)));
-	out[11]=lane_plus_mod_q0(((a[6]>>13)|((a[7]&1)<<16))+q0-((a[25]>>6)&131071));
-	out[12]=lane_plus_mod_q0(((a[7]>>1)&131071)+q0-((a[25]>>23)|((a[26]&2047)<<6)));
-	out[13]=lane_plus_mod_q0(((a[7]>>18)|((a[8]&63)<<11))+q0-((a[26]>>11)&131071));
-	out[14]=lane_plus_mod_q0(((a[8]>>6)&131071)+q0-((a[26]>>28)|((a[27]&65535)<<1)));
-	out[15]=lane_plus_mod_q0(((a[8]>>23)|((a[9]&2047)<<6))+q0-((a[27]>>16)|((a[28]&15)<<13)));
-	out[16]=lane_plus_mod_q0(((a[9]>>11)&131071)+q0-((a[28]>>4)&131071));
-	out[17]=lane_plus_mod_q0(((a[9]>>28)|((a[10]&65535)<<1))+q0-((a[28]>>21)|((a[29]&511)<<8)));
-	out[18]=lane_plus_mod_q0(((a[10]>>16)|((a[11]&15)<<13))+q0-((a[29]>>9)&131071));
-	out[19]=lane_plus_mod_q0(((a[11]>>4)&131071)+q0-((a[29]>>26)|((a[30]&16383)<<3)));
-	out[20]=lane_plus_mod_q0(((a[11]>>21)|((a[12]&511)<<8))+q0-((a[30]>>14)|((a[31]&3)<<15)));
-	out[21]=lane_plus_mod_q0(((a[12]>>9)&131071)+q0-((a[31]>>2)&131071));
-	out[22]=lane_plus_mod_q0(((a[12]>>26)|((a[13]&16383)<<3))+q0-((a[31]>>19)|((a[32]&127)<<10)));
-	out[23]=lane_plus_mod_q0(((a[13]>>14)|((a[14]&3)<<15))+q0-((a[32]>>7)&131071));
-	out[24]=lane_plus_mod_q0(((a[14]>>2)&131071)+q0-((a[32]>>24)|((a[33]&4095)<<5)));
-	out[25]=lane_plus_mod_q0(((a[14]>>19)|((a[15]&127)<<10))+q0-((a[33]>>12)&131071));
-	out[26]=lane_plus_mod_q0(((a[15]>>7)&131071)+q0-((a[33]>>29)|((a[34]&131071)<<0)));
-	out[27]=lane_plus_mod_q0(((a[15]>>24)|((a[16]&4095)<<5))+q0-((a[34]>>17)|((a[35]&31)<<12)));
-	out[28]=lane_plus_mod_q0(((a[16]>>12)&131071)+q0-((a[35]>>5)&131071));
-	out[29]=lane_plus_mod_q0(((a[16]>>29)|((a[17]&131071)<<0))+q0-((a[35]>>22)|((a[36]&1023)<<7)));
-	out[30]=lane_plus_mod_q0(((a[17]>>17)|((a[18]&31)<<12))+q0-((a[36]>>10)&131071));
-	out[31]=lane_plus_mod_q0(((a[18]>>5)&131071)+q0-((a[36]>>27)|((a[37]&32767)<<2)));
+	out[0]=lane_plus_modq0((a[0]&131071)+q0-((a[18]>>22)|((a[19]&1023)<<7)));
+	out[1]=lane_plus_modq0(((a[0]>>17)|((a[1]&31)<<12))+q0-((a[19]>>10)&131071));
+	out[2]=lane_plus_modq0(((a[1]>>5)&131071)+q0-((a[19]>>27)|((a[20]&32767)<<2)));
+	out[3]=lane_plus_modq0(((a[1]>>22)|((a[2]&1023)<<7))+q0-((a[20]>>15)|((a[21]&7)<<14)));
+	out[4]=lane_plus_modq0(((a[2]>>10)&131071)+q0-((a[21]>>3)&131071));
+	out[5]=lane_plus_modq0(((a[2]>>27)|((a[3]&32767)<<2))+q0-((a[21]>>20)|((a[22]&255)<<9)));
+	out[6]=lane_plus_modq0(((a[3]>>15)|((a[4]&7)<<14))+q0-((a[22]>>8)&131071));
+	out[7]=lane_plus_modq0(((a[4]>>3)&131071)+q0-((a[22]>>25)|((a[23]&8191)<<4)));
+	out[8]=lane_plus_modq0(((a[4]>>20)|((a[5]&255)<<9))+q0-((a[23]>>13)|((a[24]&1)<<16)));
+	out[9]=lane_plus_modq0(((a[5]>>8)&131071)+q0-((a[24]>>1)&131071));
+	out[10]=lane_plus_modq0(((a[5]>>25)|((a[6]&8191)<<4))+q0-((a[24]>>18)|((a[25]&63)<<11)));
+	out[11]=lane_plus_modq0(((a[6]>>13)|((a[7]&1)<<16))+q0-((a[25]>>6)&131071));
+	out[12]=lane_plus_modq0(((a[7]>>1)&131071)+q0-((a[25]>>23)|((a[26]&2047)<<6)));
+	out[13]=lane_plus_modq0(((a[7]>>18)|((a[8]&63)<<11))+q0-((a[26]>>11)&131071));
+	out[14]=lane_plus_modq0(((a[8]>>6)&131071)+q0-((a[26]>>28)|((a[27]&65535)<<1)));
+	out[15]=lane_plus_modq0(((a[8]>>23)|((a[9]&2047)<<6))+q0-((a[27]>>16)|((a[28]&15)<<13)));
+	out[16]=lane_plus_modq0(((a[9]>>11)&131071)+q0-((a[28]>>4)&131071));
+	out[17]=lane_plus_modq0(((a[9]>>28)|((a[10]&65535)<<1))+q0-((a[28]>>21)|((a[29]&511)<<8)));
+	out[18]=lane_plus_modq0(((a[10]>>16)|((a[11]&15)<<13))+q0-((a[29]>>9)&131071));
+	out[19]=lane_plus_modq0(((a[11]>>4)&131071)+q0-((a[29]>>26)|((a[30]&16383)<<3)));
+	out[20]=lane_plus_modq0(((a[11]>>21)|((a[12]&511)<<8))+q0-((a[30]>>14)|((a[31]&3)<<15)));
+	out[21]=lane_plus_modq0(((a[12]>>9)&131071)+q0-((a[31]>>2)&131071));
+	out[22]=lane_plus_modq0(((a[12]>>26)|((a[13]&16383)<<3))+q0-((a[31]>>19)|((a[32]&127)<<10)));
+	out[23]=lane_plus_modq0(((a[13]>>14)|((a[14]&3)<<15))+q0-((a[32]>>7)&131071));
+	out[24]=lane_plus_modq0(((a[14]>>2)&131071)+q0-((a[32]>>24)|((a[33]&4095)<<5)));
+	out[25]=lane_plus_modq0(((a[14]>>19)|((a[15]&127)<<10))+q0-((a[33]>>12)&131071));
+	out[26]=lane_plus_modq0(((a[15]>>7)&131071)+q0-((a[33]>>29)|((a[34]&131071)<<0)));
+	out[27]=lane_plus_modq0(((a[15]>>24)|((a[16]&4095)<<5))+q0-((a[34]>>17)|((a[35]&31)<<12)));
+	out[28]=lane_plus_modq0(((a[16]>>12)&131071)+q0-((a[35]>>5)&131071));
+	out[29]=lane_plus_modq0(((a[16]>>29)|((a[17]&131071)<<0))+q0-((a[35]>>22)|((a[36]&1023)<<7)));
+	out[30]=lane_plus_modq0(((a[17]>>17)|((a[18]&31)<<12))+q0-((a[36]>>10)&131071));
+	out[31]=lane_plus_modq0(((a[18]>>5)&131071)+q0-((a[36]>>27)|((a[37]&32767)<<2)));
 }
 
 /* Multiplication over R_{q0,d} */
@@ -90,7 +90,51 @@ static void rq0_mul(int64_t *out, const int64_t *a, const int64_t *b)
 	unpack_32_mod_q0(out, c_pack);
 }
 
-void lanes_rqhat_mul(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b)
+/* Multiplication over R_{p,d} */
+static void rp_mul(int64_t *out, const int64_t *a, const int64_t *b)
+{
+	int64_t aa[LANES_PLUS_D], bb[LANES_PLUS_D], c[LANES_PLUS_D * 2] = {0}, z[LANES_PLUS_D] = {0};
+	int64_t a1[LANES_PLUS_D / 2], b1[LANES_PLUS_D / 2];
+	size_t i, j;
+	int64_t x;
+	const uint64_t p0 = lanes_plus_p * 64;
+
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		aa[i] = lanes_plus_modp_plantard_convert(a[i]);
+		bb[i] = lanes_plus_modp_plantard_convert(b[i]);
+	}
+
+	/* Layer 1 Karatsuba+schoolbook multiplication */
+	for (i = 0; i < LANES_PLUS_D / 2; i++)
+	{
+		a1[i] = lanes_con_add(aa[i] - aa[i + LANES_PLUS_D / 2], lanes_plus_p);
+		b1[i] = lanes_con_add(bb[i + LANES_PLUS_D / 2] - bb[i], lanes_plus_p);
+	}
+	for (i = 0; i < LANES_PLUS_D / 2; i++)
+	{
+		for (j = 0; j < LANES_PLUS_D / 2; j++)
+		{
+			c[i + j] = c[i + j] + lanes_plus_modp_plantard(aa[i], bb[j]);
+			c[i + j + LANES_PLUS_D] = c[i + j + LANES_PLUS_D] + lanes_plus_modp_plantard(aa[i + LANES_PLUS_D / 2], bb[j + LANES_PLUS_D / 2]);
+			z[i + j] = z[i + j] + lanes_plus_modp_plantard(a1[i], b1[j]);
+		}
+	}
+	for (i = 0; i < LANES_PLUS_D / 2; i++)
+	{
+		x = c[i + LANES_PLUS_D / 2] + c[i + LANES_PLUS_D];
+		c[i + LANES_PLUS_D / 2] = x + c[i] + z[i];
+		c[i + LANES_PLUS_D] = x + c[i + LANES_PLUS_D / 2 * 3] + z[i + LANES_PLUS_D / 2];
+	}
+
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		out[i] = lanes_plus_modp_plantard(c[i] - c[i + LANES_PLUS_D] + p0, 1);
+	}
+}
+
+void lanes_plus_rq_mul(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b)
 {
 	rq0_mul(out->poly_q0, a->poly_q0, b->poly_q0);
+	rp_mul(out->poly_p, a->poly_p, b->poly_p);
 }
