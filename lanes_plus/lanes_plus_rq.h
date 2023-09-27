@@ -12,10 +12,14 @@ static const uint64_t lanes_plus_q = lanes_plus_q0 * lanes_plus_p;
 
 typedef struct
 {
+	int64_t poly[LANES_PLUS_D];
+} LANES_PLUS_Rq;
+typedef struct
+{
 	int64_t poly_q0[LANES_PLUS_D];
 	int64_t poly_p[LANES_PLUS_D];
-} LANES_PLUS_Rq;
+} LANES_PLUS_Rq_CRT;
 
-void lanes_plus_rq_mul(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b);
+void lanes_plus_rq_mul(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, const LANES_PLUS_Rq_CRT *b);
 
 #endif

@@ -133,7 +133,7 @@ static void rp_mul(int64_t *out, const int64_t *a, const int64_t *b)
 	}
 }
 
-void lanes_plus_rq_mul(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b)
+void lanes_plus_rq_mul(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, const LANES_PLUS_Rq_CRT *b)
 {
 	rq0_mul(out->poly_q0, a->poly_q0, b->poly_q0);
 	rp_mul(out->poly_p, a->poly_p, b->poly_p);
