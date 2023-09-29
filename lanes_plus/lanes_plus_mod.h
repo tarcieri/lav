@@ -19,9 +19,14 @@ static inline uint64_t lanes_plus_modp_plantard_convert(const uint64_t a)
 	return lanes_plantard_const(a, 12191446746712278813ULL, lanes_plus_p);
 }
 
+static inline uint64_t lanes_plus_modp(const uint64_t a)
+{
+	return lanes_plus_modp_plantard_convert(lanes_plus_modp_plantard(a, 1));
+}
+
 static inline uint64_t lanes_plus_modq_crt_to_zz(const uint64_t z1, const uint64_t z2)
 {
-	return z1 + lanes_plus_q0 * lanes_plantard_const(z2 - z1 + lanes_plus_p, 8467357935605771961ULL, lanes_plus_p);
+	return z1 + lanes_plus_q0 * lanes_plus_modp_plantard_convert(lanes_plantard_const(z2 - z1 + lanes_plus_p, 9157516120954838369ULL, lanes_plus_p));
 }
 
 #endif
