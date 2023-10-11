@@ -133,13 +133,59 @@ void lanes_plus_rq_crt_mul(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, c
 	rp_mul(out->poly_p, a->poly_p, b->poly_p);
 }
 
+void lanes_plus_rq_crt_modq(LANES_PLUS_Rq_CRT *a)
+{
+	size_t i;
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		a->poly_q0[i] = lanes_plus_modq0(a->poly_q0[i]);
+		a->poly_p[i] = lanes_plus_modp(a->poly_p[i]);
+	}
+}
+
+void lanes_plus_rq_crt_add_nomodq(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, const LANES_PLUS_Rq_CRT *b)
+{
+	size_t i;
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		out->poly_q0[i] = a->poly_q0[i] + b->poly_q0[i];
+		out->poly_p[i] = a->poly_p[i] + b->poly_p[i];
+	}
+}
+
+void lanes_plus_rq_crt_add(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, const LANES_PLUS_Rq_CRT *b)
+{
+	lanes_plus_rq_crt_add_nomodq(out, a, b);
+	lanes_plus_rq_crt_modq(out);
+}
+
+void lanes_plus_rq_crt_inner_product_nomodq(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, const LANES_PLUS_Rq_CRT *b, const size_t len)
+{
+	size_t i;
+	LANES_PLUS_Rq_CRT buf;
+
+	lanes_plus_rq_crt_mul(out, a, b);
+	for (i = 1; i < len; i++)
+	{
+		lanes_plus_rq_crt_mul(&buf, a + i, b + i);
+		lanes_plus_rq_crt_add_nomodq(out, out, &buf);
+	}
+}
+
+void lanes_plus_rq_crt_inner_product(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, const LANES_PLUS_Rq_CRT *b, const size_t len)
+{
+	lanes_plus_rq_crt_inner_product_nomodq(out, a, b, len);
+	lanes_plus_rq_crt_modq(out);
+}
+
 void lanes_plus_rq_to_crt(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq *in)
 {
 	size_t i;
 	for (i = 0; i < LANES_PLUS_D; i++)
 	{
-		out->poly_q0[i] = lanes_plus_modq0(in->poly[i]);
-		out->poly_p[i] = lanes_plus_modp_then_convert(in->poly[i]);
+		uint64_t x = lanes_con_add(in->poly[i], lanes_plus_q);
+		out->poly_q0[i] = lanes_plus_modq0(x);
+		out->poly_p[i] = lanes_plus_modp_then_convert(x);
 	}
 }
 
@@ -149,5 +195,50 @@ void lanes_plus_crt_to_rq(LANES_PLUS_Rq *out, const LANES_PLUS_Rq_CRT *in)
 	for (i = 0; i < LANES_PLUS_D; i++)
 	{
 		out->poly[i] = lanes_plus_modq_crt_to_zz(in->poly_q0[i], in->poly_p[i]);
+	}
+}
+
+/* Multiplication over R_{d} */
+void lanes_plus_r_mul(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b)
+{
+	int64_t c[LANES_PLUS_D * 2] = {0}, z[LANES_PLUS_D] = {0};
+	int64_t a1[LANES_PLUS_D / 2], b1[LANES_PLUS_D / 2];
+	size_t i, j;
+	int64_t x;
+
+	/* Layer 1 Karatsuba+schoolbook multiplication */
+	for (i = 0; i < LANES_PLUS_D / 2; i++)
+	{
+		a1[i] = a->poly[i] - a->poly[i + LANES_PLUS_D / 2];
+		b1[i] = b->poly[i + LANES_PLUS_D / 2] - b->poly[i];
+	}
+	for (i = 0; i < LANES_PLUS_D / 2; i++)
+	{
+		for (j = 0; j < LANES_PLUS_D / 2; j++)
+		{
+			c[i + j] = c[i + j] + a->poly[i] * b->poly[j];
+			c[i + j + LANES_PLUS_D] = c[i + j + LANES_PLUS_D] + a->poly[i + LANES_PLUS_D / 2] * b->poly[j + LANES_PLUS_D / 2];
+			z[i + j] = z[i + j] + a1[i] * b1[j];
+		}
+	}
+	for (i = 0; i < LANES_PLUS_D / 2; i++)
+	{
+		x = c[i + LANES_PLUS_D / 2] + c[i + LANES_PLUS_D];
+		c[i + LANES_PLUS_D / 2] = x + c[i] + z[i];
+		c[i + LANES_PLUS_D] = x + c[i + LANES_PLUS_D / 2 * 3] + z[i + LANES_PLUS_D / 2];
+	}
+
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		out->poly[i] = c[i] - c[i + LANES_PLUS_D];
+	}
+}
+
+void lanes_plus_r_add(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b)
+{
+	size_t i;
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		out->poly[i] = a->poly[i] + b->poly[i];
 	}
 }

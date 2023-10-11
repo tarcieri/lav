@@ -5,8 +5,7 @@
 #include "aes256ctr.h"
 #include "lanes_plus_rq.h"
 
-typedef LANES_PP LANES_PLUS_PP;
-void lanes_plus_gen(LANES_PLUS_PP *out, aes256ctr_ctx *ctx);
+void lanes_plus_gen(LANES_PP *pp_L, aes256ctr_ctx *ctx);
 
 #define LANES_PLUS_L LANES_PLUS_D
 #define LANES_PLUS_M 4
@@ -15,11 +14,28 @@ typedef LANES_COM LANES_PLUS_COM_PUB;
 typedef struct
 {
 	LANES_Rqhat *lanes_r;
-	LANES_PLUS_Rq *m;
-	LANES_PLUS_Rq *r;
-	int64_t *v;
+	const LANES_PLUS_Rq *m;
+	const LANES_PLUS_Rq *r;
+	const int64_t *v;
 	LANES_PLUS_Rq *u;
 } LANES_PLUS_COM_SEC;
-void lanes_plus_com(LANES_PLUS_COM_PUB *pub, LANES_PLUS_COM_SEC *sec, const LANES_PLUS_PP *pp, aes256ctr_ctx *ctx);
+void lanes_plus_com(LANES_PLUS_COM_PUB *pub, LANES_PLUS_COM_SEC *sec, const LANES_PP *pp_L, aes256ctr_ctx *ctx);
+
+typedef struct
+{
+	const LANES_PLUS_Rq *A;
+	const LANES_PLUS_Rq *B;
+	const LANES_PLUS_Rq *t;
+	const int64_t (*G1)[LANES_PLUS_D];
+	const int64_t (*G2)[LANES_PLUS_M * LANES_PLUS_L];
+} LANES_PLUS_ULP;
+
+typedef struct
+{
+	LANES_PROOF *lanes_proof;
+	LANES_PLUS_Rq *c;
+	LANES_PLUS_Rq *z;
+	LANES_PLUS_Rq *f;
+} LANES_PLUS_PROOF;
 
 #endif

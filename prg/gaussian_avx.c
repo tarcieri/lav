@@ -95,6 +95,17 @@ static const __m256d V_K_PHIETA_2_INV = {BINARY_SAMPLER_K_PHIETA_2_INV, BINARY_S
 #define NBLOCKS_PHIETA_M ((2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE) + UNIFORM_REJ_PHIETA_M * UNIFORM_SIZE_PHIETA_M + AES256CTR_BLOCKBYTES) / AES256CTR_BLOCKBYTES)
 #define NBLOCKS_PHIETA ((2 * (BASE_TABLE_SIZE + BERNOULLI_TABLE_SIZE) + UNIFORM_REJ_PHIETA * UNIFORM_SIZE_PHIETA + AES256CTR_BLOCKBYTES) / AES256CTR_BLOCKBYTES)
 
+#define REJ_BERNOULLI_ENTRY_SIZE 8 /* 64bit randomness */
+#define REJ_R_EXPONENT_L (8 * REJ_BERNOULLI_ENTRY_SIZE - R_MANTISSA_PRECISION)
+#define NBLOCKS_REJ_BERNOULLI_ENTRY ((REJ_BERNOULLI_ENTRY_SIZE + AES256CTR_BLOCKBYTES - 1) / AES256CTR_BLOCKBYTES)
+
+#define REJ_PHI 12
+#define REJ_MU ((12.0 / REJ_PHI + 1.0 / (2.0 * REJ_PHI * REJ_PHI)) / M_LN2)
+
+static const __m128d REJ_V_K_PHIETA_M_2_INV = {-BINARY_SAMPLER_K_PHIETA_M_2_INV, 0};
+static const __m128d REJ_V_K_PHIETA_2_INV = {-BINARY_SAMPLER_K_PHIETA_2_INV, 0};
+static const __m128d REJ_V_MU = {REJ_MU, 0};
+
 /* constant time CDT sampler */
 static inline __m256i cdt_sampler(unsigned char *r)
 {
@@ -549,4 +560,82 @@ void gaussian_sampler_phieta(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
 
 		sample[j++] = z[i - 1] * (1 ^ ((-k) & 0xfffffffffffffffe)); /* sample=z*(-1)^k */
 	}
+}
+
+/* Bernoulli sampler with bias exp((-2 * <z, c> + ||c||^2) / (2 * \sigma^2)) / mu(\phi) in Rej */
+static uint64_t rej_bernoulli_sampler(int64_t x, const unsigned char *r, const __m128d v_k_2_inv)
+{
+	/* coefficients of the exp evaluation polynomial */
+	static const uint64_t EXP_COFF[] = {0x3e833b70ffa2c5d4,
+										0x3eb4a480fda7e6e1,
+										0x3ef01b254493363f,
+										0x3f242e0e0aa273cc,
+										0x3f55d8a2334ed31b,
+										0x3f83b2aa56db0f1a,
+										0x3fac6b08e11fc57e,
+										0x3fcebfbdff556072,
+										0x3fe62e42fefa7fe6,
+										0x3ff0000000000000};
+
+	__m128d vx, vx_1, vx_2, vsum;
+	__m128i vt, vres;
+
+	uint64_t res, res_mantissa, res_exponent;
+	uint64_t r_mantissa, r_exponent;
+	uint64_t r1;
+
+	/* 2^x=2^(floor(x)+a)=2^(floor(x))*2^a, where a is in [0,1]
+	 * we only evaluate 2^a by using a polynomial */
+	vx = _mm_cvtsi64_sd(_mm_setzero_pd(), x);
+	vx = _mm_mul_sd(vx, v_k_2_inv);
+	vx = _mm_sub_sd(vx, REJ_V_MU);
+
+	vx_1 = _mm_floor_pd(vx);
+	vt = _mm_cvtpd_epi32(vx_1);
+	vt = _mm_slli_epi64(vt, 52);
+
+	/* evaluate 2^a */
+	vx_2 = _mm_sub_sd(vx, vx_1);
+	vsum = _mm_add_sd(_mm_mul_sd(_mm_castsi128_pd(_mm_cvtsi64x_si128(EXP_COFF[0])), vx_2), _mm_castsi128_pd(_mm_cvtsi64x_si128(EXP_COFF[1])));
+	vsum = _mm_add_sd(_mm_mul_sd(vsum, vx_2), _mm_castsi128_pd(_mm_cvtsi64x_si128(EXP_COFF[2])));
+	vsum = _mm_add_sd(_mm_mul_sd(vsum, vx_2), _mm_castsi128_pd(_mm_cvtsi64x_si128(EXP_COFF[3])));
+	vsum = _mm_add_sd(_mm_mul_sd(vsum, vx_2), _mm_castsi128_pd(_mm_cvtsi64x_si128(EXP_COFF[4])));
+	vsum = _mm_add_sd(_mm_mul_sd(vsum, vx_2), _mm_castsi128_pd(_mm_cvtsi64x_si128(EXP_COFF[5])));
+	vsum = _mm_add_sd(_mm_mul_sd(vsum, vx_2), _mm_castsi128_pd(_mm_cvtsi64x_si128(EXP_COFF[6])));
+	vsum = _mm_add_sd(_mm_mul_sd(vsum, vx_2), _mm_castsi128_pd(_mm_cvtsi64x_si128(EXP_COFF[7])));
+	vsum = _mm_add_sd(_mm_mul_sd(vsum, vx_2), _mm_castsi128_pd(_mm_cvtsi64x_si128(EXP_COFF[8])));
+	vsum = _mm_add_sd(_mm_mul_sd(vsum, vx_2), _mm_castsi128_pd(_mm_cvtsi64x_si128(EXP_COFF[9])));
+
+	/* combine to compute 2^x */
+	vres = _mm_add_epi64(vt, _mm_castpd_si128(vsum));
+	_mm_storel_epi64((__m128i *)(&res), vres);
+
+	res_mantissa = (res & EXP_MANTISSA_MASK) | (1LL << EXP_MANTISSA_PRECISION);
+	res_exponent = REJ_R_EXPONENT_L - 1023 + 1 + (res >> EXP_MANTISSA_PRECISION);
+
+	r1 = *((uint64_t *)r);
+
+	r_mantissa = r1 & R_MANTISSA_MASK;
+	r_exponent = (r1 >> R_MANTISSA_PRECISION);
+
+	/* ~((res == 1.0) || ((r_mantissa < res_mantissa) && (r_exponent < (1 << res_exponent)))) */
+	return ((res - DOUBLE_ONE) | (DOUBLE_ONE - res)) & ((1LL << 63) ^ ((r_mantissa - res_mantissa) & (r_exponent - (1LL << res_exponent))));
+}
+
+static uint64_t rej(const int64_t x, const __m128d v_k_2_inv, aes256ctr_ctx *ctx)
+{
+	unsigned char r[NBLOCKS_REJ_BERNOULLI_ENTRY * AES256CTR_BLOCKBYTES];
+
+	aes256ctr_squeezeblocks(r, NBLOCKS_REJ_BERNOULLI_ENTRY, ctx);
+	return rej_bernoulli_sampler(x, r, v_k_2_inv);
+}
+
+uint64_t rej_phieta_m(const int64_t x, aes256ctr_ctx *ctx)
+{
+	return rej(x, REJ_V_K_PHIETA_M_2_INV, ctx);
+}
+
+uint64_t rej_phieta(const int64_t x, aes256ctr_ctx *ctx)
+{
+	return rej(x, REJ_V_K_PHIETA_2_INV, ctx);
 }

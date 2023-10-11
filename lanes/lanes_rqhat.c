@@ -128,7 +128,7 @@ void lanes_rqhat_sub_nomodqhat(LANES_Rqhat *out, const LANES_Rqhat *a, const LAN
 	}
 }
 
-static inline void lanes_rqhat_inner_product_nomodqhat(LANES_Rqhat *out, const LANES_Rqhat *a, const LANES_Rqhat *b, const size_t len)
+static void lanes_rqhat_inner_product_nomodqhat(LANES_Rqhat *out, const LANES_Rqhat *a, const LANES_Rqhat *b, const size_t len)
 {
 	size_t i;
 	LANES_Rqhat buf;
