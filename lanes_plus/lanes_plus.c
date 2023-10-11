@@ -41,6 +41,23 @@ void lanes_plus_com(LANES_PLUS_COM_PUB *pub, LANES_PLUS_COM_SEC *sec, const LANE
 	lanes_com(pub, sec->lanes_r, pp_L, s, ctx);
 }
 
+static inline uint64_t z_norm_check(const LANES_PLUS_Rq *z, const size_t len, const uint64_t sigma_6)
+{
+	size_t i, j;
+	uint64_t ret = 0;
+
+	for (i = 0; i < len; i++)
+	{
+		for (j = 0; j < LANES_PLUS_D; j++)
+		{
+			/* check z norm */
+			ret |= lanes_ct_lt(sigma_6, z[i].poly[j]) | lanes_ct_lt(z[i].poly[j], -sigma_6);
+		}
+	}
+
+	return ret;
+}
+
 static inline uint64_t rej(const LANES_PLUS_Rq *z, const LANES_PLUS_Rq *c, const size_t len, const uint64_t sigma_6, aes256ctr_ctx *ctx, uint64_t (*rej_bernoulli)(const int64_t x, aes256ctr_ctx *ctx))
 {
 	uint64_t ret = 0, x = 0;
@@ -51,15 +68,12 @@ static inline uint64_t rej(const LANES_PLUS_Rq *z, const LANES_PLUS_Rq *c, const
 	{
 		for (j = 0; j < LANES_PLUS_D; j++)
 		{
-			/* check z norm */
-			ret |= lanes_ct_lt(sigma_6, z[i].poly[j]) | lanes_ct_lt(z[i].poly[j], -sigma_6);
-
 			/* -2 * <z, c> + ||c||^2 */
 			x += c[i].poly[j] * c[i].poly[j] - 2 * z[i].poly[j] * c[i].poly[j];
 		}
 	}
 
-	ret |= rej_bernoulli(x, ctx);
+	ret = z_norm_check(z, len, sigma_6) | rej_bernoulli(x, ctx);
 
 	return ret >> 63;
 }
@@ -187,6 +201,53 @@ static inline void hash(LANES_PLUS_Rq *c, const LANES_PP *pp_L, const LANES_PLUS
 	free(buf);
 }
 
+static inline void set_ulp_prime(int64_t L[][LANES_AN], int64_t *u, const LANES_PLUS_Rq *c, const int64_t G1[][LANES_PLUS_D], const int64_t G2[][LANES_PLUS_M * LANES_PLUS_L], const LANES_PLUS_Rq *f)
+{
+	size_t i, j;
+	for (i = 0; i < LANES_PLUS_D * 2; i++)
+	{
+		for (j = 0; j < LANES_AN; j++)
+		{
+			L[i][j] = 0;
+		}
+	}
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		L[i][i] = 1;
+	}
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		for (j = LANES_PLUS_D - i; j < LANES_PLUS_D; j++)
+		{
+			L[j - (LANES_PLUS_D - i)][i + LANES_PLUS_D] = -c->poly[j];
+		}
+		for (j = i; j < LANES_PLUS_D; j++)
+		{
+			L[j][i + LANES_PLUS_D] = c->poly[j - i];
+		}
+	}
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		for (j = 0; j < LANES_PLUS_D; j++)
+		{
+			L[i + LANES_PLUS_D][j + LANES_PLUS_D] = G1[i][j];
+		}
+	}
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		for (j = 0; j < LANES_PLUS_M * LANES_PLUS_L; j++)
+		{
+			L[i + LANES_PLUS_D][j + LANES_PLUS_D * 2] = -G2[i][j];
+		}
+	}
+
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		u[i] = f->poly[i];
+		u[i + LANES_PLUS_D] = 0;
+	}
+}
+
 static const uint64_t phieta_m_sigma_6 = 6256029;
 static const uint64_t phieta_sigma_6 = 1318888;
 void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PP *pp_L, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, const size_t dim_r, aes256ctr_ctx *ctx)
@@ -253,48 +314,7 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PP *pp_L, const LANES_P
 			continue;
 		}
 
-		for (i = 0; i < LANES_PLUS_D * 2; i++)
-		{
-			for (j = 0; j < LANES_AN; j++)
-			{
-				L[i][j] = 0;
-			}
-		}
-		for (i = 0; i < LANES_PLUS_D; i++)
-		{
-			L[i][i] = 1;
-		}
-		for (i = 0; i < LANES_PLUS_D; i++)
-		{
-			for (j = LANES_PLUS_D - i; j < LANES_PLUS_D; j++)
-			{
-				L[j - (LANES_PLUS_D - i)][i + LANES_PLUS_D] = -out->c->poly[j];
-			}
-			for (j = i; j < LANES_PLUS_D; j++)
-			{
-				L[j][i + LANES_PLUS_D] = out->c->poly[j - i];
-			}
-		}
-		for (i = 0; i < LANES_PLUS_D; i++)
-		{
-			for (j = 0; j < LANES_PLUS_D; j++)
-			{
-				L[i + LANES_PLUS_D][j + LANES_PLUS_D] = ulp->G1[i][j];
-			}
-		}
-		for (i = 0; i < LANES_PLUS_D; i++)
-		{
-			for (j = 0; j < LANES_PLUS_M * LANES_PLUS_L; j++)
-			{
-				L[i + LANES_PLUS_D][j + LANES_PLUS_D * 2] = -ulp->G2[i][j];
-			}
-		}
-
-		for (i = 0; i < LANES_PLUS_D; i++)
-		{
-			lanes_u[i] = out->f->poly[i];
-			lanes_u[i + LANES_PLUS_D] = 0;
-		}
+		set_ulp_prime(L, lanes_u, out->c, ulp->G1, ulp->G2, out->f);
 
 		LANES_ULP ulp_prime = {
 			.A = L,
@@ -309,4 +329,66 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PP *pp_L, const LANES_P
 	free(y_crt);
 	free(A_crt);
 	free(cr);
+}
+
+int lanes_plus_ver(const LANES_PP *pp_L, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_PROOF *in, const size_t dim_r)
+{
+	LANES_PLUS_Rq_CRT *A_crt, *z_crt, B_crt, f_crt, c_crt, t_crt;
+	LANES_PLUS_Rq_CRT w_prime_crt;
+	LANES_PLUS_Rq c_prime;
+	int64_t L[LANES_PLUS_D * 2][LANES_AN];
+	int64_t lanes_u[LANES_PLUS_D * 2];
+
+	size_t i;
+	LANES_PLUS_Rq_CRT buf_crt;
+
+	if (z_norm_check(in->z, dim_r, phieta_sigma_6) >> 63)
+	{
+		return 0;
+	}
+	if (z_norm_check(in->f, 1, phieta_m_sigma_6) >> 63)
+	{
+		return 0;
+	}
+
+	A_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * dim_r);
+	z_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * dim_r);
+
+	for (i = 0; i < dim_r; i++)
+	{
+		lanes_plus_rq_to_crt(A_crt + i, ulp->A + i);
+		lanes_plus_rq_to_crt(z_crt + i, in->z + i);
+	}
+	lanes_plus_rq_to_crt(&B_crt, ulp->B);
+	lanes_plus_rq_to_crt(&f_crt, in->f);
+	lanes_plus_rq_to_crt(&c_crt, in->c);
+	lanes_plus_rq_to_crt(&t_crt, ulp->t);
+
+	lanes_plus_rq_crt_inner_product_nomodq(&w_prime_crt, A_crt, z_crt, dim_r);
+
+	free(A_crt);
+	free(z_crt);
+
+	lanes_plus_rq_crt_mul(&buf_crt, &B_crt, &f_crt);
+	lanes_plus_rq_crt_add_nomodq(&w_prime_crt, &w_prime_crt, &buf_crt);
+	lanes_plus_rq_crt_mul(&buf_crt, &c_crt, &t_crt);
+	lanes_plus_rq_crt_sub(&w_prime_crt, &w_prime_crt, &buf_crt);
+
+	hash(&c_prime, pp_L, ulp, com_pub, &w_prime_crt, dim_r);
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		if (in->c->poly[i] != c_prime.poly[i])
+		{
+			return 0;
+		}
+	}
+
+	set_ulp_prime(L, lanes_u, in->c, ulp->G1, ulp->G2, in->f);
+	LANES_ULP ulp_prime = {
+		.A = L,
+		.Am = LANES_PLUS_D * 2,
+		.u = lanes_u,
+	};
+
+	return lanes_ver(pp_L, lanes_mp_ver, &ulp_prime, com_pub, in->lanes_proof, LANES_N - 4, LANES_N);
 }

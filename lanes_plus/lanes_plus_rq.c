@@ -159,6 +159,22 @@ void lanes_plus_rq_crt_add(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, c
 	lanes_plus_rq_crt_modq(out);
 }
 
+void lanes_plus_rq_crt_sub_nomodq(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, const LANES_PLUS_Rq_CRT *b)
+{
+	size_t i;
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		out->poly_q0[i] = a->poly_q0[i] - b->poly_q0[i] + lanes_plus_q0;
+		out->poly_p[i] = a->poly_p[i] - b->poly_p[i] + lanes_plus_p;
+	}
+}
+
+void lanes_plus_rq_crt_sub(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, const LANES_PLUS_Rq_CRT *b)
+{
+	lanes_plus_rq_crt_sub_nomodq(out, a, b);
+	lanes_plus_rq_crt_modq(out);
+}
+
 void lanes_plus_rq_crt_inner_product_nomodq(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, const LANES_PLUS_Rq_CRT *b, const size_t len)
 {
 	size_t i;

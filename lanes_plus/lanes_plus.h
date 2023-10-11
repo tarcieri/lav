@@ -38,4 +38,7 @@ typedef struct
 	LANES_PLUS_Rq *f;
 } LANES_PLUS_PROOF;
 
+void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PP *pp_L, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, const size_t dim_r, aes256ctr_ctx *ctx);
+int lanes_plus_ver(const LANES_PP *pp_L, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_PROOF *in, const size_t dim_r);
+
 #endif
