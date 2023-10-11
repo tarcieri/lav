@@ -336,6 +336,8 @@ int lanes_plus_ver(const LANES_PP *pp_L, const LANES_PLUS_ULP *ulp, const LANES_
 	LANES_PLUS_Rq_CRT *A_crt, *z_crt, B_crt, f_crt, c_crt, t_crt;
 	LANES_PLUS_Rq_CRT w_prime_crt;
 	LANES_PLUS_Rq c_prime;
+	LANES_PLUS_Rq_CRT offset_crt;
+
 	int64_t L[LANES_PLUS_D * 2][LANES_AN];
 	int64_t lanes_u[LANES_PLUS_D * 2];
 
@@ -368,6 +370,14 @@ int lanes_plus_ver(const LANES_PP *pp_L, const LANES_PLUS_ULP *ulp, const LANES_
 
 	free(A_crt);
 	free(z_crt);
+
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		offset_crt.poly_q0[i] = (lanes_plus_q0 - 1) / 2;
+		offset_crt.poly_p[i] = (lanes_plus_q0 - 1) / 2;
+	}
+	lanes_plus_rq_crt_mul(&buf_crt, &c_crt, &offset_crt);
+	lanes_plus_rq_crt_add(&f_crt, &f_crt, &offset_crt);
 
 	lanes_plus_rq_crt_mul(&buf_crt, &B_crt, &f_crt);
 	lanes_plus_rq_crt_add_nomodq(&w_prime_crt, &w_prime_crt, &buf_crt);
