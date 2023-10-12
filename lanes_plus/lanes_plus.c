@@ -7,9 +7,9 @@
 #include "lanes_mod.h"
 #include "fips202.h"
 
-void lanes_plus_gen(LANES_PP *pp_L, aes256ctr_ctx *ctx)
+void lanes_plus_gen(LANES_PLUS_PP *pp, aes256ctr_ctx *ctx)
 {
-	lanes_gen(pp_L, ctx);
+	lanes_gen(pp, ctx);
 }
 
 static inline void build_lanes_m(int64_t *s, const LANES_PLUS_Rq *u, const LANES_PLUS_Rq *m, const int64_t *v)
@@ -29,7 +29,7 @@ static inline void build_lanes_m(int64_t *s, const LANES_PLUS_Rq *u, const LANES
 	}
 }
 
-void lanes_plus_com(LANES_PLUS_COM_PUB *pub, LANES_PLUS_COM_SEC *sec, const LANES_PP *pp_L, aes256ctr_ctx *ctx)
+void lanes_plus_com(LANES_PLUS_COM_PUB *pub, LANES_PLUS_COM_SEC *sec, const LANES_PLUS_PP *pp, aes256ctr_ctx *ctx)
 {
 	int64_t s[LANES_N * LANES_L];
 	size_t i;
@@ -38,7 +38,7 @@ void lanes_plus_com(LANES_PLUS_COM_PUB *pub, LANES_PLUS_COM_SEC *sec, const LANE
 
 	build_lanes_m(s, &(sec->u), sec->m, sec->v);
 
-	lanes_com(pub, sec->lanes_r, pp_L, s, ctx);
+	lanes_com(pub, sec->lanes_r, pp, s, ctx);
 }
 
 static inline uint64_t z_norm_check(const LANES_PLUS_Rq *z, const size_t len, const uint64_t sigma_6)
@@ -95,7 +95,7 @@ static inline void store_40(unsigned char *x, const uint64_t c)
 	*(x + 4) = c >> 32;
 }
 
-static inline void hash(LANES_PLUS_Rq *c, const LANES_PP *pp_L, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_Rq_CRT *w_crt, const size_t dim_r)
+static inline void hash(LANES_PLUS_Rq *c, const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_Rq_CRT *w_crt, const size_t dim_r)
 {
 	unsigned char *buf;
 	unsigned char *buf_head;
@@ -113,7 +113,7 @@ static inline void hash(LANES_PLUS_Rq *c, const LANES_PP *pp_L, const LANES_PLUS
 		{
 			for (k = 0; k < LANES_DHAT; k++)
 			{
-				store_32(buf_head, pp_L->B0[i][j].poly[k]);
+				store_32(buf_head, pp->B0[i][j].poly[k]);
 				buf_head += 4;
 			}
 		}
@@ -124,7 +124,7 @@ static inline void hash(LANES_PLUS_Rq *c, const LANES_PP *pp_L, const LANES_PLUS
 		{
 			for (k = 0; k < LANES_DHAT; k++)
 			{
-				store_32(buf_head, pp_L->b[i][j].poly[k]);
+				store_32(buf_head, pp->b[i][j].poly[k]);
 				buf_head += 4;
 			}
 		}
@@ -257,7 +257,7 @@ static inline void set_ulp_prime(int64_t L[][LANES_AN], int64_t *u, const LANES_
 
 static const uint64_t phieta_m_sigma_6 = 6256029;
 static const uint64_t phieta_sigma_6 = 1318888;
-void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PP *pp_L, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, const size_t dim_r, aes256ctr_ctx *ctx)
+void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, const size_t dim_r, aes256ctr_ctx *ctx)
 {
 	LANES_PLUS_Rq *y;
 	LANES_PLUS_Rq_CRT *y_crt;
@@ -303,7 +303,7 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PP *pp_L, const LANES_P
 		lanes_plus_rq_crt_inner_product_nomodq(&w_crt, A_crt, y_crt, dim_r);
 		lanes_plus_rq_crt_add(&w_crt, &w_crt, &Bu_crt);
 
-		hash(&(out->c), pp_L, ulp, com_pub, &w_crt, dim_r);
+		hash(&(out->c), pp, ulp, com_pub, &w_crt, dim_r);
 
 		for (i = 0; i < dim_r; i++)
 		{
@@ -333,7 +333,7 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PP *pp_L, const LANES_P
 			.Am = LANES_PLUS_D * 2,
 			.u = lanes_u,
 		};
-		lanes_prove(&(out->lanes_proof), pp_L, lanes_mp_prove, &ulp_prime, com_sec->lanes_r, lanes_s, LANES_N - 4, LANES_N, ctx);
+		lanes_prove(&(out->lanes_proof), pp, lanes_mp_prove, &ulp_prime, com_sec->lanes_r, lanes_s, LANES_N - 4, LANES_N, ctx);
 	} while (rej_res);
 
 	free(y);
@@ -342,7 +342,7 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PP *pp_L, const LANES_P
 	free(cr);
 }
 
-int lanes_plus_ver(const LANES_PP *pp_L, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_PROOF *in, const size_t dim_r)
+int lanes_plus_ver(const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_PROOF *in, const size_t dim_r)
 {
 	LANES_PLUS_Rq_CRT *A_crt, *z_crt, B_crt, f_crt, c_crt, t_crt;
 	LANES_PLUS_Rq_CRT w_prime_crt;
@@ -394,7 +394,7 @@ int lanes_plus_ver(const LANES_PP *pp_L, const LANES_PLUS_ULP *ulp, const LANES_
 	lanes_plus_rq_crt_mul(&buf_crt, &c_crt, &t_crt);
 	lanes_plus_rq_crt_sub(&w_prime_crt, &w_prime_crt, &buf_crt);
 
-	hash(&c_prime, pp_L, ulp, com_pub, &w_prime_crt, dim_r);
+	hash(&c_prime, pp, ulp, com_pub, &w_prime_crt, dim_r);
 	for (i = 0; i < LANES_PLUS_D; i++)
 	{
 		if (in->c.poly[i] != c_prime.poly[i])
@@ -411,5 +411,5 @@ int lanes_plus_ver(const LANES_PP *pp_L, const LANES_PLUS_ULP *ulp, const LANES_
 		.Am = LANES_PLUS_D * 2,
 		.u = lanes_u,
 	};
-	return lanes_ver(pp_L, lanes_mp_ver, &ulp_prime, com_pub, &(in->lanes_proof), LANES_N - 4, LANES_N);
+	return lanes_ver(pp, lanes_mp_ver, &ulp_prime, com_pub, &(in->lanes_proof), LANES_N - 4, LANES_N);
 }
