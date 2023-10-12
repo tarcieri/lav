@@ -3,6 +3,8 @@
 #include "gaussian_avx.h"
 #include "lanes_mod.h"
 #include "lanes_mp.h"
+#include <stdlib.h>
+#include <string.h>
 
 void lanes_gen(LANES_PP *out, aes256ctr_ctx *ctx)
 {
@@ -132,10 +134,11 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 	LANES_MP_PROOF mp_prove = {
 		.tN = out->tN + 1,
 		.alpha = out->alpha,
-		.v = out->v,
+		.v = &(out->v),
 	};
 	lanes_mp_prove(&mp_prove, &mp_prove_in);
 
+	out->gamma = malloc(ulp->Am * sizeof(int64_t));
 	lanes_sampler_rqhat(out->gamma, ulp->Am, ctx);
 
 	for (i = 0; i < LANES_AN; i++)
@@ -150,7 +153,7 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 
 	for (i = 0; i < LANES_DHAT; i++)
 	{
-		out->h->poly[i] = g.poly[i];
+		out->h.poly[i] = g.poly[i];
 	}
 	u_gamma = lanes_modqhat_plantard(ulp->u[0], out->gamma[0]);
 	for (i = 1; i < ulp->Am; i++)
@@ -165,26 +168,26 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 		{
 			x += lanes_modqhat_plantard(l_phi[j * LANES_L + i], lanes_modqhat_plantard_convert(lanes_con_add(m[j * LANES_L + i], lanes_qhat)));
 		}
-		out->h->poly[i * LANES_DELTA] = lanes_modqhat(out->h->poly[i * LANES_DELTA] + x + lanes_qhat - u_gamma);
+		out->h.poly[i * LANES_DELTA] = lanes_modqhat(out->h.poly[i * LANES_DELTA] + x + lanes_qhat - u_gamma);
 	}
 
-	lanes_rqhat_inner_product_nomodqhat_b(out->v_prime, pp->b[LANES_N], y, LANES_N);
+	lanes_rqhat_inner_product_nomodqhat_b(&(out->v_prime), pp->b[LANES_N], y, LANES_N);
 	for (i = 0; i < LANES_N; i++)
 	{
 		for (j = 0; j < LANES_L; j++)
 		{
 			for (k = 0; k < LANES_DELTA; k++)
 			{
-				out->v_prime->poly[j * LANES_DELTA + k] += lanes_modqhat_plantard(l_phi[i * LANES_L + j], b_y[i].poly[j * LANES_DELTA + k]);
+				out->v_prime.poly[j * LANES_DELTA + k] += lanes_modqhat_plantard(l_phi[i * LANES_L + j], b_y[i].poly[j * LANES_DELTA + k]);
 			}
 		}
 	}
-	lanes_rqhat_modqhat(out->v_prime);
+	lanes_rqhat_modqhat(&(out->v_prime));
 
-	lanes_sampler_c(out->c, ctx);
+	lanes_sampler_c(&(out->c), ctx);
 	for (i = 0; i < LANES_DHAT; i++)
 	{
-		c_ntt.poly[i] = lanes_con_add(out->c->poly[i], lanes_qhat);
+		c_ntt.poly[i] = lanes_con_add(out->c.poly[i], lanes_qhat);
 	}
 	lanes_rqhat_ntt(&c_ntt);
 
@@ -240,7 +243,7 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 
 	for (i = 0; i < LANES_DHAT; i++)
 	{
-		c_ntt.poly[i] = lanes_con_add(pi->c->poly[i], lanes_qhat);
+		c_ntt.poly[i] = lanes_con_add(pi->c.poly[i], lanes_qhat);
 	}
 	lanes_rqhat_ntt(&c_ntt);
 
@@ -264,7 +267,7 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 		.t = com->t,
 		.tN = pi->tN + 1,
 		.alpha = pi->alpha,
-		.v = pi->v,
+		.v = &(pi->v),
 		.m_alpha1 = m_alpha1,
 		.m_alpha2 = m_alpha2,
 		.c_ntt = &c_ntt,
@@ -279,7 +282,7 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 
 	for (i = 0; i < LANES_DHAT; i++)
 	{
-		h_intt.poly[i] = pi->h->poly[i];
+		h_intt.poly[i] = pi->h.poly[i];
 	}
 	lanes_rqhat_intt(&h_intt);
 	if (h_intt.poly[0])
@@ -336,10 +339,10 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 	lanes_rqhat_modqhat(&v_prime_lhs);
 	for (i = 0; i < LANES_DHAT; i++)
 	{
-		v_prime_rhs.poly[i] = lanes_modqhat(tau.poly[i] + pi->tN[0].poly[i] + lanes_qhat - pi->h->poly[i]);
+		v_prime_rhs.poly[i] = lanes_modqhat(tau.poly[i] + pi->tN[0].poly[i] + lanes_qhat - pi->h.poly[i]);
 	}
 	lanes_rqhat_mul(&v_prime_rhs, &c_ntt, &v_prime_rhs);
-	lanes_rqhat_add(&v_prime_rhs, pi->v_prime, &v_prime_rhs);
+	lanes_rqhat_add(&v_prime_rhs, &(pi->v_prime), &v_prime_rhs);
 	if (!check_rqhat_equal(&v_prime_lhs, &v_prime_rhs))
 	{
 		return 0;
