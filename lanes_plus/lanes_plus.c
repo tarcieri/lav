@@ -103,7 +103,7 @@ static inline void hash(LANES_PLUS_Rq *c, const LANES_PLUS_PP *pp, const LANES_P
 
 	size_t i, j, k;
 
-	size_t buf_size = LANES_LHAT * LANES_SECRET_DIM * LANES_DHAT * 4 + (LANES_N + 3) * LANES_SECRET_DIM * LANES_DHAT * 4 + dim_r * LANES_PLUS_D * 5 + LANES_PLUS_D * 5 + LANES_PLUS_D * 5 + LANES_PLUS_D * LANES_PLUS_D * 5 + LANES_PLUS_D * (LANES_PLUS_M * LANES_PLUS_L) * 5 + LANES_LHAT * LANES_DHAT * 4 + (LANES_N + 3) * LANES_DHAT * 4 + LANES_PLUS_D * 5;
+	size_t buf_size = LANES_LHAT * LANES_SECRET_DIM * LANES_DHAT * 4 + (LANES_N + 3) * LANES_SECRET_DIM * LANES_DHAT * 4 + dim_r * LANES_PLUS_D * 5 + LANES_PLUS_D * 5 + LANES_PLUS_D * 5 + LANES_PLUS_D * LANES_PLUS_D * 5 + LANES_PLUS_D * (LANES_PLUS_M * LANES_PLUS_L) * 5 + LANES_LHAT * LANES_DHAT * 4 + LANES_N * LANES_DHAT * 4 + LANES_PLUS_D * 5;
 	buf = malloc(buf_size);
 	buf_head = buf;
 
@@ -173,7 +173,7 @@ static inline void hash(LANES_PLUS_Rq *c, const LANES_PLUS_PP *pp, const LANES_P
 			buf_head += 4;
 		}
 	}
-	for (i = 0; i < LANES_N + 3; i++)
+	for (i = 0; i < LANES_N; i++)
 	{
 		for (j = 0; j < LANES_DHAT; j++)
 		{
