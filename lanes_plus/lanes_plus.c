@@ -257,7 +257,7 @@ static inline void set_ulp_prime(int64_t L[][LANES_AN], int64_t *u, const LANES_
 
 static const uint64_t phieta_m_sigma_6 = 6256029;
 static const uint64_t phieta_sigma_6 = 1318888;
-void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, const size_t dim_r, aes256ctr_ctx *ctx)
+void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, aes256ctr_ctx *ctx)
 {
 	LANES_PLUS_Rq *y;
 	LANES_PLUS_Rq_CRT *y_crt;
@@ -273,13 +273,13 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const LANE
 
 	int rej_res = 0;
 
-	out->z = malloc(dim_r * sizeof(LANES_PLUS_Rq));
-	y = malloc(sizeof(LANES_PLUS_Rq) * dim_r);
-	y_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * dim_r);
-	A_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * dim_r);
-	cr = malloc(sizeof(LANES_PLUS_Rq) * dim_r);
+	out->z = malloc(ulp->dim_r * sizeof(LANES_PLUS_Rq));
+	y = malloc(sizeof(LANES_PLUS_Rq) * ulp->dim_r);
+	y_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * ulp->dim_r);
+	A_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * ulp->dim_r);
+	cr = malloc(sizeof(LANES_PLUS_Rq) * ulp->dim_r);
 
-	for (i = 0; i < dim_r; i++)
+	for (i = 0; i < ulp->dim_r; i++)
 	{
 		lanes_plus_rq_to_crt(A_crt + i, ulp->A + i);
 	}
@@ -294,18 +294,18 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const LANE
 
 	do
 	{
-		for (i = 0; i < dim_r; i++)
+		for (i = 0; i < ulp->dim_r; i++)
 		{
 			gaussian_sampler_phieta(y[i].poly, LANES_PLUS_D, ctx);
 			lanes_plus_rq_to_crt(y_crt + i, y + i);
 		}
 
-		lanes_plus_rq_crt_inner_product_nomodq(&w_crt, A_crt, y_crt, dim_r);
+		lanes_plus_rq_crt_inner_product_nomodq(&w_crt, A_crt, y_crt, ulp->dim_r);
 		lanes_plus_rq_crt_add(&w_crt, &w_crt, &Bu_crt);
 
-		hash(&(out->c), pp, ulp, com_pub, &w_crt, dim_r);
+		hash(&(out->c), pp, ulp, com_pub, &w_crt, ulp->dim_r);
 
-		for (i = 0; i < dim_r; i++)
+		for (i = 0; i < ulp->dim_r; i++)
 		{
 			lanes_plus_r_mul(cr + i, &(out->c), com_sec->r + i);
 			lanes_plus_r_add(out->z + i, y + i, cr + i);
@@ -314,7 +314,7 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const LANE
 		lanes_plus_r_mul(&cm, &(out->c), com_sec->m);
 		lanes_plus_r_add(&(out->f), &(com_sec->u), &cm);
 
-		rej_res = rej(out->z, cr, dim_r, phieta_sigma_6, ctx, rej_phieta);
+		rej_res = rej(out->z, cr, ulp->dim_r, phieta_sigma_6, ctx, rej_phieta);
 		if (rej_res)
 		{
 			continue;
@@ -342,7 +342,7 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const LANE
 	free(cr);
 }
 
-int lanes_plus_ver(const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_PROOF *in, const size_t dim_r)
+int lanes_plus_ver(const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_PROOF *in)
 {
 	LANES_PLUS_Rq_CRT *A_crt, *z_crt, B_crt, f_crt, c_crt, t_crt;
 	LANES_PLUS_Rq_CRT w_prime_crt;
@@ -354,7 +354,7 @@ int lanes_plus_ver(const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LAN
 	size_t i;
 	LANES_PLUS_Rq_CRT buf_crt;
 
-	if (z_norm_check(in->z, dim_r, phieta_sigma_6) >> 63)
+	if (z_norm_check(in->z, ulp->dim_r, phieta_sigma_6) >> 63)
 	{
 		return 0;
 	}
@@ -363,10 +363,10 @@ int lanes_plus_ver(const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LAN
 		return 0;
 	}
 
-	A_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * dim_r);
-	z_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * dim_r);
+	A_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * ulp->dim_r);
+	z_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * ulp->dim_r);
 
-	for (i = 0; i < dim_r; i++)
+	for (i = 0; i < ulp->dim_r; i++)
 	{
 		lanes_plus_rq_to_crt(A_crt + i, ulp->A + i);
 		lanes_plus_rq_to_crt(z_crt + i, in->z + i);
@@ -384,7 +384,7 @@ int lanes_plus_ver(const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LAN
 	lanes_plus_rq_to_crt(&c_crt, &(in->c));
 	lanes_plus_rq_to_crt(&t_crt, ulp->t);
 
-	lanes_plus_rq_crt_inner_product_nomodq(&w_prime_crt, A_crt, z_crt, dim_r);
+	lanes_plus_rq_crt_inner_product_nomodq(&w_prime_crt, A_crt, z_crt, ulp->dim_r);
 
 	free(A_crt);
 	free(z_crt);
@@ -394,7 +394,7 @@ int lanes_plus_ver(const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LAN
 	lanes_plus_rq_crt_mul(&buf_crt, &c_crt, &t_crt);
 	lanes_plus_rq_crt_sub(&w_prime_crt, &w_prime_crt, &buf_crt);
 
-	hash(&c_prime, pp, ulp, com_pub, &w_prime_crt, dim_r);
+	hash(&c_prime, pp, ulp, com_pub, &w_prime_crt, ulp->dim_r);
 	for (i = 0; i < LANES_PLUS_D; i++)
 	{
 		if (in->c.poly[i] != c_prime.poly[i])

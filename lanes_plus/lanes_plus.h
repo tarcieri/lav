@@ -29,6 +29,7 @@ typedef struct
 	const LANES_PLUS_Rq *t;
 	const int64_t (*G1)[LANES_PLUS_D];
 	const int64_t (*G2)[LANES_PLUS_M * LANES_PLUS_L];
+	const size_t dim_r;
 } LANES_PLUS_ULP;
 
 typedef struct
@@ -39,7 +40,7 @@ typedef struct
 	LANES_PLUS_Rq f;
 } LANES_PLUS_PROOF;
 
-void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, const size_t dim_r, aes256ctr_ctx *ctx);
-int lanes_plus_ver(const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_PROOF *in, const size_t dim_r);
+void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, aes256ctr_ctx *ctx);
+int lanes_plus_ver(const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_PROOF *in);
 
 #endif
