@@ -11,10 +11,10 @@ void lanes_plus_gen(LANES_PLUS_PP *pp, aes256ctr_ctx *ctx);
 #define LANES_PLUS_L LANES_PLUS_D
 #define LANES_PLUS_M 4
 
-typedef LANES_COM LANES_PLUS_COM_PUB;
+typedef LANES_COM_PUB LANES_PLUS_COM_PUB;
 typedef struct
 {
-	LANES_Rqhat lanes_r[LANES_SECRET_DIM];
+	LANES_COM_SEC lanes_com_sec;
 	const LANES_PLUS_Rq *m;
 	const LANES_PLUS_Rq *r;
 	const int64_t *v;

@@ -13,8 +13,11 @@ void lanes_gen(LANES_PP *out, aes256ctr_ctx *ctx);
 typedef struct {
 	LANES_Rqhat t0[LANES_LHAT];
 	LANES_Rqhat t[LANES_N];
-} LANES_COM;
-void lanes_com(LANES_COM *out, LANES_Rqhat *r, const LANES_PP *pp, const int64_t *m, aes256ctr_ctx *ctx);
+} LANES_COM_PUB;
+typedef struct {
+	LANES_Rqhat r[LANES_SECRET_DIM];
+} LANES_COM_SEC;
+void lanes_com(LANES_COM_PUB *pub, LANES_COM_SEC *sec, const LANES_PP *pp, const int64_t *m, aes256ctr_ctx *ctx);
 
 typedef struct {
 	const int64_t (*A)[LANES_AN];
@@ -32,8 +35,8 @@ typedef struct {
 	LANES_Rqhat c;
 	LANES_Rqhat z[LANES_SECRET_DIM];
 } LANES_PROOF;
-void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_prove)(void *, const void *), const LANES_ULP *ulp, const LANES_Rqhat *r, const int64_t *m, const size_t m_alpha1, const size_t m_alpha2, aes256ctr_ctx *ctx);
+void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_prove)(void *, const void *), const LANES_ULP *ulp, const LANES_COM_SEC *com_sec, const int64_t *m, const size_t m_alpha1, const size_t m_alpha2, aes256ctr_ctx *ctx);
 
-int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const LANES_ULP *ulp, const LANES_COM *com, const LANES_PROOF *pi, const size_t m_alpha1, const size_t m_alpha2);
+int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const LANES_ULP *ulp, const LANES_COM_PUB *com_pub, const LANES_PROOF *pi, const size_t m_alpha1, const size_t m_alpha2);
 
 #endif

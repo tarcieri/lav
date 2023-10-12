@@ -38,7 +38,7 @@ void lanes_plus_com(LANES_PLUS_COM_PUB *pub, LANES_PLUS_COM_SEC *sec, const LANE
 
 	build_lanes_m(s, &(sec->u), sec->m, sec->v);
 
-	lanes_com(pub, sec->lanes_r, pp, s, ctx);
+	lanes_com(pub, &(sec->lanes_com_sec), pp, s, ctx);
 }
 
 static inline uint64_t z_norm_check(const LANES_PLUS_Rq *z, const size_t len, const uint64_t sigma_6)
@@ -333,7 +333,7 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const LANE
 			.Am = LANES_PLUS_D * 2,
 			.u = lanes_u,
 		};
-		lanes_prove(&(out->lanes_proof), pp, lanes_mp_prove, &ulp_prime, com_sec->lanes_r, lanes_s, LANES_N - 4, LANES_N, ctx);
+		lanes_prove(&(out->lanes_proof), pp, lanes_mp_prove, &ulp_prime, &(com_sec->lanes_com_sec), lanes_s, LANES_N - 4, LANES_N, ctx);
 	} while (rej_res);
 
 	free(y);
