@@ -13,11 +13,11 @@ void lanes_plus_gen(LANES_PP *pp_L, aes256ctr_ctx *ctx);
 typedef LANES_COM LANES_PLUS_COM_PUB;
 typedef struct
 {
-	LANES_Rqhat *lanes_r;
+	LANES_Rqhat lanes_r[LANES_SECRET_DIM];
 	const LANES_PLUS_Rq *m;
 	const LANES_PLUS_Rq *r;
 	const int64_t *v;
-	LANES_PLUS_Rq *u;
+	LANES_PLUS_Rq u;
 } LANES_PLUS_COM_SEC;
 void lanes_plus_com(LANES_PLUS_COM_PUB *pub, LANES_PLUS_COM_SEC *sec, const LANES_PP *pp_L, aes256ctr_ctx *ctx);
 
@@ -32,10 +32,10 @@ typedef struct
 
 typedef struct
 {
-	LANES_PROOF *lanes_proof;
-	LANES_PLUS_Rq *c;
+	LANES_PROOF lanes_proof;
+	LANES_PLUS_Rq c;
 	LANES_PLUS_Rq *z;
-	LANES_PLUS_Rq *f;
+	LANES_PLUS_Rq f;
 } LANES_PLUS_PROOF;
 
 void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PP *pp_L, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, const size_t dim_r, aes256ctr_ctx *ctx);
