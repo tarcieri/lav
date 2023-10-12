@@ -6,6 +6,7 @@
 
 #include "gaussian_avx.h"
 #include <x86intrin.h>
+#include <math.h>
 
 #define CDT_ENTRY_SIZE 16
 #define CDT_LOW_MASK 0x7fffffffffffffff
