@@ -3,6 +3,7 @@
 #include "lanes_plus_rq.h"
 #include <stdlib.h>
 #include <string.h>
+#include "lanes_mp.h"
 
 void r_gen(R_PP *pp, aes256ctr_ctx *ctx)
 {
@@ -173,7 +174,7 @@ void r_prove(R_PROOF *out, const R_PP *pp, const R_ULP *ulp, const LANES_PLUS_Rq
 		.G2 = G,
 		.dim_r = ulp->dim,
 	};
-	lanes_plus_prove(&(out->pi), pp, &lanes_plus_ulp, &(out->t), &lanes_plus_com_sec, ctx);
+	lanes_plus_prove(&(out->pi), pp, lanes_mp_prove, &lanes_plus_ulp, &(out->t), &lanes_plus_com_sec, ctx);
 }
 
 int r_ver(const R_PP *pp, const R_ULP *ulp, const R_PROOF *in)
@@ -192,5 +193,5 @@ int r_ver(const R_PP *pp, const R_ULP *ulp, const R_PROOF *in)
 		.G2 = G,
 		.dim_r = ulp->dim,
 	};
-	return lanes_plus_ver(pp, &(lanes_plus_ulp), &(in->t), &(in->pi));
+	return lanes_plus_ver(pp, lanes_mp_ver, &(lanes_plus_ulp), &(in->t), &(in->pi));
 }
