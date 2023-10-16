@@ -53,7 +53,7 @@ void lanes_com(LANES_COM_PUB *pub, LANES_COM_SEC *sec, const LANES_PP *pp, const
 		gaussian_sampler_s1(sec->r[i].poly, LANES_DHAT, ctx);
 		for (j = 0; j < LANES_DHAT; j++)
 		{
-			r_ntt[i].poly[j] = lanes_con_add(sec->r[i].poly[j], lanes_qhat);
+			r_ntt[i].poly[j] = con_add(sec->r[i].poly[j], lanes_qhat);
 		}
 		lanes_rqhat_ntt(r_ntt + i);
 	}
@@ -66,7 +66,7 @@ void lanes_com(LANES_COM_PUB *pub, LANES_COM_SEC *sec, const LANES_PP *pp, const
 		lanes_rqhat_inner_product_nomodqhat_b(pub->t + i, pp->b[i], r_ntt, i);
 		for (j = 0; j < LANES_L; j++)
 		{
-			pub->t[i].poly[j * LANES_DELTA] += lanes_modqhat_plantard_convert(lanes_con_add(m[i * LANES_L + j], lanes_qhat));
+			pub->t[i].poly[j * LANES_DELTA] += lanes_modqhat_plantard_convert(con_add(m[i * LANES_L + j], lanes_qhat));
 		}
 		lanes_rqhat_modqhat(pub->t + i);
 	}
@@ -93,7 +93,7 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 	{
 		for (j = 0; j < LANES_DHAT; j++)
 		{
-			r_ntt[i].poly[j] = lanes_con_add(com_sec->r[i].poly[j], lanes_qhat);
+			r_ntt[i].poly[j] = con_add(com_sec->r[i].poly[j], lanes_qhat);
 		}
 		lanes_rqhat_ntt(r_ntt + i);
 	}
@@ -106,7 +106,7 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 		gaussian_sampler_s2(y[i].poly, LANES_DHAT, ctx);
 		for (j = 0; j < LANES_DHAT; j++)
 		{
-			y[i].poly[j] = lanes_con_add(y[i].poly[j], lanes_qhat);
+			y[i].poly[j] = con_add(y[i].poly[j], lanes_qhat);
 		}
 		lanes_rqhat_ntt(y + i);
 	}
@@ -163,10 +163,10 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 	u_gamma = lanes_modqhat_plantard_convert(u_gamma);
 	for (i = 0; i < LANES_L; i++)
 	{
-		int64_t x = lanes_modqhat_plantard(l_phi[i], lanes_modqhat_plantard_convert(lanes_con_add(m[i], lanes_qhat)));
+		int64_t x = lanes_modqhat_plantard(l_phi[i], lanes_modqhat_plantard_convert(con_add(m[i], lanes_qhat)));
 		for (j = 1; j < LANES_N; j++)
 		{
-			x += lanes_modqhat_plantard(l_phi[j * LANES_L + i], lanes_modqhat_plantard_convert(lanes_con_add(m[j * LANES_L + i], lanes_qhat)));
+			x += lanes_modqhat_plantard(l_phi[j * LANES_L + i], lanes_modqhat_plantard_convert(con_add(m[j * LANES_L + i], lanes_qhat)));
 		}
 		out->h.poly[i * LANES_DELTA] = lanes_modqhat(out->h.poly[i * LANES_DELTA] + x + lanes_qhat - u_gamma);
 	}
@@ -187,7 +187,7 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 	lanes_sampler_c(&(out->c), ctx);
 	for (i = 0; i < LANES_DHAT; i++)
 	{
-		c_ntt.poly[i] = lanes_con_add(out->c.poly[i], lanes_qhat);
+		c_ntt.poly[i] = con_add(out->c.poly[i], lanes_qhat);
 	}
 	lanes_rqhat_ntt(&c_ntt);
 
@@ -236,14 +236,14 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 	{
 		for (j = 0; j < LANES_DHAT; j++)
 		{
-			z_ntt[i].poly[j] = lanes_con_add(pi->z[i].poly[j], lanes_qhat);
+			z_ntt[i].poly[j] = con_add(pi->z[i].poly[j], lanes_qhat);
 		}
 		lanes_rqhat_ntt(z_ntt + i);
 	}
 
 	for (i = 0; i < LANES_DHAT; i++)
 	{
-		c_ntt.poly[i] = lanes_con_add(pi->c.poly[i], lanes_qhat);
+		c_ntt.poly[i] = con_add(pi->c.poly[i], lanes_qhat);
 	}
 	lanes_rqhat_ntt(&c_ntt);
 

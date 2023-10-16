@@ -16,8 +16,8 @@ void lanes_rqhat_ntt(LANES_Rqhat *a)
 		u = lanes_modqhat_plantard_convert(a->poly[i]);
 		v = lanes_modqhat_plantard_const(a->poly[i + (LANES_DHAT >> 1)], zeta_rqhat[1]);
 
-		a->poly[i] = lanes_con_sub(u + v, lanes_qhat);
-		a->poly[i + (LANES_DHAT >> 1)] = lanes_con_add(u - v, lanes_qhat);
+		a->poly[i] = con_sub(u + v, lanes_qhat);
+		a->poly[i + (LANES_DHAT >> 1)] = con_add(u - v, lanes_qhat);
 	}
 
 	for (m = 2; m < LANES_L; m <<= 1)
@@ -33,8 +33,8 @@ void lanes_rqhat_ntt(LANES_Rqhat *a)
 				u = a->poly[j];
 				v = lanes_modqhat_plantard_const(a->poly[j + t], zeta_rqhat[m + i]);
 
-				a->poly[j] = lanes_con_sub(u + v, lanes_qhat);
-				a->poly[j + t] = lanes_con_add(u - v, lanes_qhat);
+				a->poly[j] = con_sub(u + v, lanes_qhat);
+				a->poly[j + t] = con_add(u - v, lanes_qhat);
 			}
 		}
 	}
@@ -58,8 +58,8 @@ void lanes_rqhat_intt(LANES_Rqhat *a)
 				u = a->poly[j];
 				v = a->poly[j + t];
 
-				a->poly[j] = lanes_con_sub(u + v, lanes_qhat);
-				a->poly[j + t] = lanes_modqhat_plantard_const(lanes_con_add(u - v, lanes_qhat), zeta_rqhat_inv[h + i]);
+				a->poly[j] = con_sub(u + v, lanes_qhat);
+				a->poly[j + t] = lanes_modqhat_plantard_const(con_add(u - v, lanes_qhat), zeta_rqhat_inv[h + i]);
 			}
 			j_first += (t << 1);
 		}
@@ -71,8 +71,8 @@ void lanes_rqhat_intt(LANES_Rqhat *a)
 		u = a->poly[j];
 		v = a->poly[j + (LANES_DHAT >> 1)];
 
-		a->poly[j] = lanes_modqhat_plantard_const(lanes_con_sub(u + v, lanes_qhat), l_inv);
-		a->poly[j + (LANES_DHAT >> 1)] = lanes_modqhat_plantard_const(lanes_con_add(u - v, lanes_qhat), zeta_rqhat_inv[1]);
+		a->poly[j] = lanes_modqhat_plantard_const(con_sub(u + v, lanes_qhat), l_inv);
+		a->poly[j + (LANES_DHAT >> 1)] = lanes_modqhat_plantard_const(con_add(u - v, lanes_qhat), zeta_rqhat_inv[1]);
 	}
 }
 

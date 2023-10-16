@@ -1,7 +1,7 @@
 #include "lanes_sampler.h"
 #include "lanes_mod.h"
 
-/* Sample ZZ_q */
+/* Sample ZZ_qhat */
 static const uint32_t sampler_zzqhat_check = 4228112511;
 static inline uint32_t lanes_sampler_zzqhat(uint8_t *buf, uint8_t **buf_head, size_t *buf_rem, aes256ctr_ctx *ctx)
 {
@@ -15,10 +15,10 @@ static inline uint32_t lanes_sampler_zzqhat(uint8_t *buf, uint8_t **buf_head, si
 			*buf_rem = AES256CTR_BLOCKBYTES;
 			*buf_head = buf;
 		}
-		x = lanes_load_32(*buf_head);
+		x = load_32(*buf_head);
 		*buf_head += 4;
 		*buf_rem -= 4;
-	} while (1 ^ (lanes_ct_lt(x, sampler_zzqhat_check) >> 63));
+	} while (1 ^ (ct_lt(x, sampler_zzqhat_check) >> 63));
 	return lanes_modqhat(x);
 }
 
@@ -81,10 +81,10 @@ void lanes_sampler_c(LANES_Rqhat *out, aes256ctr_ctx *ctx)
 				}
 				x = (*(r_head++)) & (LANES_L - 1);
 				rem--;
-				check = lanes_ct_neq(x, a[i * LANES_WTILDE]);
+				check = ct_neq(x, a[i * LANES_WTILDE]);
 				for (k = 1; k < j; k++)
 				{
-					check &= lanes_ct_neq(x, a[i * LANES_WTILDE + k]);
+					check &= ct_neq(x, a[i * LANES_WTILDE + k]);
 				}
 			} while (1 ^ (check >> 63));
 			a[i * LANES_WTILDE + j] = x;
@@ -99,7 +99,7 @@ void lanes_sampler_c(LANES_Rqhat *out, aes256ctr_ctx *ctx)
 		aes256ctr_squeezeblocks(r, 1, ctx);
 		r_head = r;
 	}
-	rr = lanes_load_48(r_head);
+	rr = load_48(r_head);
 	for (i = 0; i < LANES_DHAT; i++)
 	{
 		out->poly[i] = 0;

@@ -50,7 +50,7 @@ static inline uint64_t z_norm_check(const LANES_PLUS_Rq *z, const size_t len, co
 		for (j = 0; j < LANES_PLUS_D; j++)
 		{
 			/* check z norm */
-			ret |= lanes_ct_lt(sigma_6, z[i].poly[j]) | lanes_ct_lt(z[i].poly[j], -sigma_6);
+			ret |= ct_lt(sigma_6, z[i].poly[j]) | ct_lt(z[i].poly[j], -sigma_6);
 		}
 	}
 
@@ -75,23 +75,6 @@ static inline uint64_t rej(const LANES_PLUS_Rq *z, const LANES_PLUS_Rq *c, const
 	ret = z_norm_check(z, len, sigma_6) | rej_bernoulli(x, ctx);
 
 	return ret >> 63;
-}
-
-static inline void store_32(unsigned char *x, const uint32_t c)
-{
-	*x = c;
-	*(x + 1) = c >> 8;
-	*(x + 2) = c >> 16;
-	*(x + 3) = c >> 24;
-}
-
-static inline void store_40(unsigned char *x, const uint64_t c)
-{
-	*x = c;
-	*(x + 1) = c >> 8;
-	*(x + 2) = c >> 16;
-	*(x + 3) = c >> 24;
-	*(x + 4) = c >> 32;
 }
 
 static inline void hash(LANES_PLUS_Rq *c, const LANES_PLUS_PP *pp, const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_Rq_CRT *w_crt, const size_t dim_r)

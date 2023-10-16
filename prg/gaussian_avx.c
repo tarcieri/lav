@@ -7,6 +7,7 @@
 #include "gaussian_avx.h"
 #include <x86intrin.h>
 #include <math.h>
+#include "basic.h"
 
 #define CDT_ENTRY_SIZE 16
 #define CDT_LOW_MASK 0x7fffffffffffffff
@@ -202,12 +203,6 @@ static inline void bernoulli_sampler(uint64_t *b, __m256i x, unsigned char *r, c
 	_mm256_store_si256((__m256i *)(b), k);
 }
 
-/* return (x < y) at the most significant bit */
-static inline uint64_t ct_lt(const uint64_t x, const uint64_t y)
-{
-	return x - y;
-}
-
 static const uint8_t uniform_sampler_s1_check = 252;
 static inline uint16_t mod7(const uint16_t a)
 {
@@ -234,16 +229,6 @@ static inline void uniform_sampler_s1(unsigned char *r, __m256i *y1, __m256i *y2
 
 	*y1 = _mm256_load_si256((__m256i *)(sample));
 	*y2 = _mm256_load_si256((__m256i *)(sample + 4));
-}
-
-static inline uint32_t load_24(const unsigned char *x)
-{
-	return ((uint32_t)(*x)) | (((uint32_t)(*(x + 1))) << 8) | (((uint32_t)(*(x + 2))) << 16);
-}
-
-static inline uint64_t con_sub(const uint64_t x, const uint64_t q)
-{
-	return x - ((-(1 ^ ((x - q) >> 63))) & q);
 }
 
 /* Barrett reduction
@@ -283,11 +268,6 @@ static inline void uniform_sampler_s2(unsigned char *r, __m256i *y1, __m256i *y2
 
 	*y1 = _mm256_load_si256((__m256i *)(sample));
 	*y2 = _mm256_load_si256((__m256i *)(sample + 4));
-}
-
-static inline uint64_t load_40(const unsigned char *x)
-{
-	return ((uint64_t)(*x)) | (((uint64_t)(*(x + 1))) << 8) | (((uint64_t)(*(x + 2))) << 16) | (((uint64_t)(*(x + 3))) << 24) | (((uint64_t)(*(x + 4))) << 32);
 }
 
 static const uint64_t uniform_sampler_phieta_m_check = 1099510911892ULL;

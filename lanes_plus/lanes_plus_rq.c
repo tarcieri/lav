@@ -102,8 +102,8 @@ static void rp_mul(int64_t *out, const int64_t *a, const int64_t *b)
 	/* Layer 1 Karatsuba+schoolbook multiplication */
 	for (i = 0; i < LANES_PLUS_D / 2; i++)
 	{
-		a1[i] = lanes_con_add(a[i] - a[i + LANES_PLUS_D / 2], lanes_plus_p);
-		b1[i] = lanes_con_add(b[i + LANES_PLUS_D / 2] - b[i], lanes_plus_p);
+		a1[i] = con_add(a[i] - a[i + LANES_PLUS_D / 2], lanes_plus_p);
+		b1[i] = con_add(b[i + LANES_PLUS_D / 2] - b[i], lanes_plus_p);
 	}
 	for (i = 0; i < LANES_PLUS_D / 2; i++)
 	{
@@ -199,7 +199,7 @@ void lanes_plus_rq_to_crt(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq *in)
 	size_t i;
 	for (i = 0; i < LANES_PLUS_D; i++)
 	{
-		uint64_t x = lanes_con_add(in->poly[i], lanes_plus_q);
+		uint64_t x = con_add(in->poly[i], lanes_plus_q);
 		out->poly_q0[i] = lanes_plus_modq0(x);
 		out->poly_p[i] = lanes_plus_modp_then_convert(x);
 	}
