@@ -99,19 +99,22 @@ static inline void hash(LANES_PLUS_Rq *c, const LANES_PLUS_PP *pp, const LANES_P
 	{
 		for (j = 0; j < LANES_PLUS_D; j++)
 		{
-			store_40(buf_head, ulp->A[i].poly[j]);
-			buf_head += 5;
+			*(buf_head++) = ulp->A_crt[i].poly_q0[j];
+			store_32(buf_head, ulp->A_crt[i].poly_p[j]);
+			buf_head += 4;
 		}
 	}
 	for (i = 0; i < LANES_PLUS_D; i++)
 	{
-		store_40(buf_head, ulp->B->poly[i]);
-		buf_head += 5;
+		*(buf_head++) = ulp->B_crt->poly_q0[i];
+		store_32(buf_head, ulp->B_crt->poly_p[i]);
+		buf_head += 4;
 	}
 	for (i = 0; i < LANES_PLUS_D; i++)
 	{
-		store_40(buf_head, ulp->t->poly[i]);
-		buf_head += 5;
+		*(buf_head++) = ulp->t_crt->poly_q0[i];
+		store_32(buf_head, ulp->t_crt->poly_p[i]);
+		buf_head += 4;
 	}
 	for (i = 0; i < LANES_PLUS_D; i++)
 	{
@@ -225,7 +228,7 @@ static const uint64_t phieta_sigma_6 = 1318888;
 void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void (*mp_prove)(void *, const void *), const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, aes256ctr_ctx *ctx, LANES_PLUS_Rq *y)
 {
 	LANES_PLUS_Rq_CRT *y_crt;
-	LANES_PLUS_Rq_CRT *A_crt, B_crt, u_crt;
+	LANES_PLUS_Rq_CRT u_crt;
 	LANES_PLUS_Rq_CRT w_crt, Bu_crt;
 	LANES_PLUS_Rq *cr;
 	LANES_PLUS_Rq cm;
@@ -243,17 +246,10 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void
 		y = malloc(sizeof(LANES_PLUS_Rq) * ulp->dim_r);
 	}
 	y_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * ulp->dim_r);
-	A_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * ulp->dim_r);
 	cr = malloc(sizeof(LANES_PLUS_Rq) * ulp->dim_r);
 
-	for (i = 0; i < ulp->dim_r; i++)
-	{
-		lanes_plus_rq_to_crt(A_crt + i, ulp->A + i);
-	}
-
-	lanes_plus_rq_to_crt(&B_crt, ulp->B);
 	lanes_plus_rq_to_crt(&u_crt, &(com_sec->u));
-	lanes_plus_rq_crt_mul(&Bu_crt, &B_crt, &u_crt);
+	lanes_plus_rq_crt_mul(&Bu_crt, ulp->B_crt, &u_crt);
 
 	set_ulp_prime_fixed(L, lanes_u, ulp->G1, ulp->G2);
 
@@ -267,7 +263,7 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void
 			lanes_plus_rq_to_crt(y_crt + i, y + i);
 		}
 
-		lanes_plus_rq_crt_inner_product_nomodq(&w_crt, A_crt, y_crt, ulp->dim_r);
+		lanes_plus_rq_crt_inner_product_nomodq(&w_crt, ulp->A_crt, y_crt, ulp->dim_r);
 		lanes_plus_rq_crt_add(&w_crt, &w_crt, &Bu_crt);
 
 		hash(&(out->c), pp, ulp, com_pub, &w_crt, ulp->dim_r);
@@ -304,13 +300,12 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void
 	} while (rej_res);
 
 	free(y_crt);
-	free(A_crt);
 	free(cr);
 }
 
 int lanes_plus_ver(const LANES_PLUS_PP *pp, const int (*mp_ver)(const void *), const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_PROOF *in)
 {
-	LANES_PLUS_Rq_CRT *A_crt, *z_crt, B_crt, f_crt, c_crt, t_crt;
+	LANES_PLUS_Rq_CRT *z_crt, f_crt, c_crt;
 	LANES_PLUS_Rq_CRT w_prime_crt;
 	LANES_PLUS_Rq c_prime, offset, f_prime;
 
@@ -329,15 +324,12 @@ int lanes_plus_ver(const LANES_PLUS_PP *pp, const int (*mp_ver)(const void *), c
 		return 0;
 	}
 
-	A_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * ulp->dim_r);
 	z_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * ulp->dim_r);
 
 	for (i = 0; i < ulp->dim_r; i++)
 	{
-		lanes_plus_rq_to_crt(A_crt + i, ulp->A + i);
 		lanes_plus_rq_to_crt(z_crt + i, in->z + i);
 	}
-	lanes_plus_rq_to_crt(&B_crt, ulp->B);
 
 	for (i = 0; i < LANES_PLUS_D; i++)
 	{
@@ -348,16 +340,14 @@ int lanes_plus_ver(const LANES_PLUS_PP *pp, const int (*mp_ver)(const void *), c
 
 	lanes_plus_rq_to_crt(&f_crt, &f_prime);
 	lanes_plus_rq_to_crt(&c_crt, &(in->c));
-	lanes_plus_rq_to_crt(&t_crt, ulp->t);
 
-	lanes_plus_rq_crt_inner_product_nomodq(&w_prime_crt, A_crt, z_crt, ulp->dim_r);
+	lanes_plus_rq_crt_inner_product_nomodq(&w_prime_crt, ulp->A_crt, z_crt, ulp->dim_r);
 
-	free(A_crt);
 	free(z_crt);
 
-	lanes_plus_rq_crt_mul(&buf_crt, &B_crt, &f_crt);
+	lanes_plus_rq_crt_mul(&buf_crt, ulp->B_crt, &f_crt);
 	lanes_plus_rq_crt_add_nomodq(&w_prime_crt, &w_prime_crt, &buf_crt);
-	lanes_plus_rq_crt_mul(&buf_crt, &c_crt, &t_crt);
+	lanes_plus_rq_crt_mul(&buf_crt, &c_crt, ulp->t_crt);
 	lanes_plus_rq_crt_sub(&w_prime_crt, &w_prime_crt, &buf_crt);
 
 	hash(&c_prime, pp, ulp, com_pub, &w_prime_crt, ulp->dim_r);

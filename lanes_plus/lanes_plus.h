@@ -25,9 +25,9 @@ void lanes_plus_com(LANES_PLUS_COM_PUB *pub, LANES_PLUS_COM_SEC *sec, const LANE
 
 typedef struct
 {
-	const LANES_PLUS_Rq *A;
-	const LANES_PLUS_Rq *B;
-	const LANES_PLUS_Rq *t;
+	const LANES_PLUS_Rq_CRT *A_crt;
+	const LANES_PLUS_Rq_CRT *B_crt;
+	const LANES_PLUS_Rq_CRT *t_crt;
 	const int64_t (*G1)[LANES_PLUS_D];
 	const int64_t (*G2)[LANES_PLUS_M * LANES_PLUS_L];
 	const size_t dim_r;

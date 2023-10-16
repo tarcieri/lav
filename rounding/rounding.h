@@ -11,7 +11,7 @@ void r_gen(R_PP *pp, aes256ctr_ctx *ctx);
 
 typedef struct
 {
-	const LANES_PLUS_Rq *B;
+	const LANES_PLUS_Rq_CRT *B_crt;
 	const LANES_PLUS_Rq *v;
 	const size_t dim;
 } R_ULP;
