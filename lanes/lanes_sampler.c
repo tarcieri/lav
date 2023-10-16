@@ -2,8 +2,8 @@
 #include "lanes_mod.h"
 
 /* Sample ZZ_q */
-static const uint32_t sampler_zzq_check = 4228112511;
-static inline uint32_t lanes_sampler_zzq(uint8_t *buf, uint8_t **buf_head, size_t *buf_rem, aes256ctr_ctx *ctx)
+static const uint32_t sampler_zzqhat_check = 4228112511;
+static inline uint32_t lanes_sampler_zzqhat(uint8_t *buf, uint8_t **buf_head, size_t *buf_rem, aes256ctr_ctx *ctx)
 {
 	uint32_t x;
 
@@ -18,7 +18,7 @@ static inline uint32_t lanes_sampler_zzq(uint8_t *buf, uint8_t **buf_head, size_
 		x = lanes_load_32(*buf_head);
 		*buf_head += 4;
 		*buf_rem -= 4;
-	} while (1 ^ (lanes_ct_lt(x, sampler_zzq_check) >> 63));
+	} while (1 ^ (lanes_ct_lt(x, sampler_zzqhat_check) >> 63));
 	return lanes_modqhat(x);
 }
 
@@ -30,7 +30,7 @@ void lanes_sampler_rqhat(int64_t *out, const size_t len, aes256ctr_ctx *ctx)
 	size_t rem = 0;
 	for (i = 0; i < len; i++)
 	{
-		out[i] = lanes_sampler_zzq(r, &r_head, &rem, ctx);
+		out[i] = lanes_sampler_zzqhat(r, &r_head, &rem, ctx);
 	}
 }
 
@@ -44,7 +44,7 @@ void lanes_sampler_rqhat_1d(LANES_Rqhat *out, const size_t len, aes256ctr_ctx *c
 	{
 		for (j = 0; j < LANES_DHAT; j++)
 		{
-			out[i].poly[j] = lanes_sampler_zzq(r, &r_head, &rem, ctx);
+			out[i].poly[j] = lanes_sampler_zzqhat(r, &r_head, &rem, ctx);
 		}
 	}
 }
