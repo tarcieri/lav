@@ -10,7 +10,7 @@
 typedef struct
 {
 	R_PP pp_prime;
-	LANES_PLUS_Rq A[LAV_N][LAV_L];
+	LANES_PLUS_Rq_CRT A_crt[LAV_N][LAV_L];
 } LAV_PP;
 void lav_paramgen(LAV_PP *pp, aes256ctr_ctx *ctx);
 
