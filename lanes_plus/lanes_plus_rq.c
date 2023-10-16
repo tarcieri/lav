@@ -214,6 +214,15 @@ void lanes_plus_crt_to_rq(LANES_PLUS_Rq *out, const LANES_PLUS_Rq_CRT *in)
 	}
 }
 
+void lanes_plus_crt_to_rounding(LANES_PLUS_Rq *out, const LANES_PLUS_Rq_CRT *in)
+{
+	size_t i;
+	for (i = 0; i < LANES_PLUS_D; i++)
+	{
+		out->poly[i] = lanes_plus_modq_crt_to_rounding(in->poly_q0[i], in->poly_p[i]);
+	}
+}
+
 /* Multiplication over R_{d} */
 void lanes_plus_r_mul(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b)
 {

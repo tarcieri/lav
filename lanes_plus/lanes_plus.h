@@ -4,6 +4,7 @@
 #include "lanes.h"
 #include "aes256ctr.h"
 #include "lanes_plus_rq.h"
+#include "basic.h"
 
 typedef LANES_PP LANES_PLUS_PP;
 void lanes_plus_gen(LANES_PLUS_PP *pp, aes256ctr_ctx *ctx);
@@ -40,7 +41,24 @@ typedef struct
 	LANES_PLUS_Rq f;
 } LANES_PLUS_PROOF;
 
-void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void (*mp_prove)(void *, const void *), const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, aes256ctr_ctx *ctx);
+void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void (*mp_prove)(void *, const void *), const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, aes256ctr_ctx *ctx, LANES_PLUS_Rq *y);
 int lanes_plus_ver(const LANES_PLUS_PP *pp, const int (*mp_ver)(const void *), const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_PROOF *in);
+
+static inline uint64_t norm_check(const LANES_PLUS_Rq *z, const size_t len, const uint64_t bound)
+{
+	size_t i, j;
+	uint64_t ret = 0;
+
+	for (i = 0; i < len; i++)
+	{
+		for (j = 0; j < LANES_PLUS_D; j++)
+		{
+			/* check inf norm */
+			ret |= ct_lt(bound, z[i].poly[j]) | ct_lt(z[i].poly[j], -bound);
+		}
+	}
+
+	return ret;
+}
 
 #endif

@@ -40,23 +40,6 @@ void lanes_plus_com(LANES_PLUS_COM_PUB *pub, LANES_PLUS_COM_SEC *sec, const LANE
 	lanes_com(pub, &(sec->lanes_com_sec), pp, s, ctx);
 }
 
-static inline uint64_t z_norm_check(const LANES_PLUS_Rq *z, const size_t len, const uint64_t sigma_6)
-{
-	size_t i, j;
-	uint64_t ret = 0;
-
-	for (i = 0; i < len; i++)
-	{
-		for (j = 0; j < LANES_PLUS_D; j++)
-		{
-			/* check z norm */
-			ret |= ct_lt(sigma_6, z[i].poly[j]) | ct_lt(z[i].poly[j], -sigma_6);
-		}
-	}
-
-	return ret;
-}
-
 static inline uint64_t rej(const LANES_PLUS_Rq *z, const LANES_PLUS_Rq *c, const size_t len, const uint64_t sigma_6, aes256ctr_ctx *ctx, uint64_t (*rej_bernoulli)(const int64_t x, aes256ctr_ctx *ctx))
 {
 	uint64_t ret = 0, x = 0;
@@ -72,7 +55,7 @@ static inline uint64_t rej(const LANES_PLUS_Rq *z, const LANES_PLUS_Rq *c, const
 		}
 	}
 
-	ret = z_norm_check(z, len, sigma_6) | rej_bernoulli(x, ctx);
+	ret = norm_check(z, len, sigma_6) | rej_bernoulli(x, ctx);
 
 	return ret >> 63;
 }
@@ -239,9 +222,8 @@ static inline void set_ulp_prime(int64_t L[][LANES_AN], int64_t *u, const LANES_
 
 static const uint64_t phieta_m_sigma_6 = 6256029;
 static const uint64_t phieta_sigma_6 = 1318888;
-void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void (*mp_prove)(void *, const void *), const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, aes256ctr_ctx *ctx)
+void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void (*mp_prove)(void *, const void *), const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, aes256ctr_ctx *ctx, LANES_PLUS_Rq *y)
 {
-	LANES_PLUS_Rq *y;
 	LANES_PLUS_Rq_CRT *y_crt;
 	LANES_PLUS_Rq_CRT *A_crt, B_crt, u_crt;
 	LANES_PLUS_Rq_CRT w_crt, Bu_crt;
@@ -256,7 +238,10 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void
 	int rej_res = 0;
 
 	out->z = malloc(ulp->dim_r * sizeof(LANES_PLUS_Rq));
-	y = malloc(sizeof(LANES_PLUS_Rq) * ulp->dim_r);
+	if (!y)
+	{
+		y = malloc(sizeof(LANES_PLUS_Rq) * ulp->dim_r);
+	}
 	y_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * ulp->dim_r);
 	A_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * ulp->dim_r);
 	cr = malloc(sizeof(LANES_PLUS_Rq) * ulp->dim_r);
@@ -318,7 +303,6 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void
 		lanes_prove(&(out->lanes_proof), pp, mp_prove, &ulp_prime, &(com_sec->lanes_com_sec), lanes_s, LANES_N - 4, LANES_N, ctx);
 	} while (rej_res);
 
-	free(y);
 	free(y_crt);
 	free(A_crt);
 	free(cr);
@@ -336,11 +320,11 @@ int lanes_plus_ver(const LANES_PLUS_PP *pp, const int (*mp_ver)(const void *), c
 	size_t i;
 	LANES_PLUS_Rq_CRT buf_crt;
 
-	if (z_norm_check(in->z, ulp->dim_r, phieta_sigma_6) >> 63)
+	if (norm_check(in->z, ulp->dim_r, phieta_sigma_6) >> 63)
 	{
 		return 0;
 	}
-	if (z_norm_check(&(in->f), 1, phieta_m_sigma_6) >> 63)
+	if (norm_check(&(in->f), 1, phieta_m_sigma_6) >> 63)
 	{
 		return 0;
 	}

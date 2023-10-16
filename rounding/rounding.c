@@ -118,7 +118,7 @@ static void set_lanes_plus_ulp(LANES_PLUS_Rq *B, LANES_PLUS_Rq *t, int64_t G1[][
 	}
 }
 
-void r_prove(R_PROOF *out, const R_PP *pp, const R_ULP *ulp, const LANES_PLUS_Rq *s, aes256ctr_ctx *ctx)
+void r_prove(R_PROOF *out, const R_PP *pp, const R_ULP *ulp, const LANES_PLUS_Rq *s, aes256ctr_ctx *ctx, LANES_PLUS_Rq *y)
 {
 	LANES_PLUS_Rq e;
 	LANES_PLUS_Rq_CRT e_crt, *B_crt, *s_crt, v_crt;
@@ -174,7 +174,7 @@ void r_prove(R_PROOF *out, const R_PP *pp, const R_ULP *ulp, const LANES_PLUS_Rq
 		.G2 = G,
 		.dim_r = ulp->dim,
 	};
-	lanes_plus_prove(&(out->pi), pp, lanes_mp_prove, &lanes_plus_ulp, &(out->t), &lanes_plus_com_sec, ctx);
+	lanes_plus_prove(&(out->pi), pp, lanes_mp_prove, &lanes_plus_ulp, &(out->t), &lanes_plus_com_sec, ctx, y);
 }
 
 int r_ver(const R_PP *pp, const R_ULP *ulp, const R_PROOF *in)

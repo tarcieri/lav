@@ -34,5 +34,10 @@ static inline uint64_t lanes_plus_modq_crt_to_zz(const uint64_t z_q0, const uint
 	return z_q0 + lanes_plus_q0 * lanes_plus_modp_plantard_convert(lanes_plantard_const(lanes_plus_modp_plantard(z_p, 1) - z_q0 + lanes_plus_p, 9157516120954838369ULL, lanes_plus_p));
 }
 
+static inline uint64_t lanes_plus_modq_crt_to_rounding(const uint64_t z_q0, const uint64_t z_p)
+{
+	return lanes_plus_modp_plantard_convert(lanes_plantard_const(lanes_plus_modp_plantard(z_p, 1) - z_q0 + lanes_plus_p, 9157516120954838369ULL, lanes_plus_p));
+}
+
 #endif
 
