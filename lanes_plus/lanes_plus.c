@@ -225,8 +225,9 @@ static inline void set_ulp_prime(int64_t L[][LANES_AN], int64_t *u, const LANES_
 
 static const uint64_t phieta_m_sigma_6 = 6256029;
 static const uint64_t phieta_sigma_6 = 1318888;
-void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void (*mp_prove)(void *, const void *), const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, aes256ctr_ctx *ctx, LANES_PLUS_Rq *y)
+void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void (*mp_prove)(void *, const void *), const LANES_PLUS_ULP *ulp, const LANES_PLUS_COM_PUB *com_pub, const LANES_PLUS_COM_SEC *com_sec, aes256ctr_ctx *ctx)
 {
+	LANES_PLUS_Rq *y;
 	LANES_PLUS_Rq_CRT *y_crt;
 	LANES_PLUS_Rq_CRT u_crt;
 	LANES_PLUS_Rq_CRT w_crt, Bu_crt;
@@ -241,10 +242,7 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void
 	int rej_res = 0;
 
 	out->z = malloc(ulp->dim_r * sizeof(LANES_PLUS_Rq));
-	if (!y)
-	{
-		y = malloc(sizeof(LANES_PLUS_Rq) * ulp->dim_r);
-	}
+	y = malloc(sizeof(LANES_PLUS_Rq) * ulp->dim_r);
 	y_crt = malloc(sizeof(LANES_PLUS_Rq_CRT) * ulp->dim_r);
 	cr = malloc(sizeof(LANES_PLUS_Rq) * ulp->dim_r);
 
@@ -299,6 +297,7 @@ void lanes_plus_prove(LANES_PLUS_PROOF *out, const LANES_PLUS_PP *pp, const void
 		lanes_prove(&(out->lanes_proof), pp, mp_prove, &ulp_prime, &(com_sec->lanes_com_sec), lanes_s, LANES_N - 4, LANES_N, ctx);
 	} while (rej_res);
 
+	free(y);
 	free(y_crt);
 	free(cr);
 }
