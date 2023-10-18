@@ -73,9 +73,10 @@ void lav_eval(LAV_VRF *out, const LAV_PK *pk, const LAV_SK *sk, const unsigned c
 	LANES_PLUS_Rq_CRT bs_crt;
 	LANES_PLUS_Rq_CRT z_crt[LAV_L];
 	LANES_PLUS_Rq_CRT c_crt;
-	LANES_PLUS_Rq_CRT t_crt[LAV_N];
-	LANES_PLUS_Rq A_2k[LAV_N][LAV_L], z_2k[LAV_L], c_2k, q0t_2k[LAV_N], cq0t_2k;
-	LANES_PLUS_Rq w2_hat[LAV_N];
+	LANES_PLUS_Rq_CRT q0t_crt[LAV_N];
+	LANES_PLUS_Rq_CRT w2_hat_crt[LAV_N];
+	LANES_PLUS_Rq_CRT c_q0t_crt;
+	LANES_PLUS_Rq w2_hat_2k[LAV_N];
 
 	size_t i, j;
 
@@ -102,15 +103,7 @@ void lav_eval(LAV_VRF *out, const LAV_PK *pk, const LAV_SK *sk, const unsigned c
 
 	for (i = 0; i < LAV_N; i++)
 	{
-		for (j = 0; j < LAV_L; j++)
-		{
-			lanes_plus_crt_to_rq(A_2k[i] + j, pp->A_crt[i] + j);
-			lanes_plus_r_mod2k(A_2k[i] + j, A_2k[i] + j, lav_2k);
-		}
-		for (j = 0; j < LANES_PLUS_D; j++)
-		{
-			q0t_2k[i].poly[j] = (lanes_plus_q0 * pk->t[i].poly[j]) & (lav_2k - 1);
-		}
+		lanes_plus_rounding_mulq0_to_crt(q0t_crt + i, pk->t + i);
 	}
 
 	do
@@ -119,18 +112,19 @@ void lav_eval(LAV_VRF *out, const LAV_PK *pk, const LAV_SK *sk, const unsigned c
 
 		for (i = 0; i < LAV_L; i++)
 		{
-			lanes_plus_r_mod2k(z_2k + i, out->sigma.pi.z + i, lav_2k);
+			lanes_plus_rq_to_crt(z_crt + i, out->sigma.pi.z + i);
 		}
-		lanes_plus_r_mod2k(&c_2k, &(out->sigma.pi.c), lav_2k);
+		lanes_plus_rq_to_crt(&c_crt, &(out->sigma.pi.c));
 		for (i = 0; i < LAV_N; i++)
 		{
-			lanes_plus_r2k_inner_product_nomod2k(w2_hat + i, A_2k[i], z_2k, LAV_L, lav_2k);
-			lanes_plus_r2k_mul(&cq0t_2k, &c_2k, q0t_2k + i, lav_2k);
-			lanes_plus_r2k_sub_nomod2k(w2_hat + i, w2_hat + i, &cq0t_2k, lav_2k);
+			lanes_plus_rq_crt_inner_product_nomodq(w2_hat_crt + i, pp->A_crt[i], z_crt, LAV_L);
+			lanes_plus_rq_crt_mul(&c_q0t_crt, &c_crt, q0t_crt + i);
+			lanes_plus_rq_crt_sub_nomodq(w2_hat_crt + i, w2_hat_crt + i, &c_q0t_crt);
+			lanes_plus_crt_to_rq(w2_hat_2k + i, w2_hat_crt + i);
 			for (j = 0; j < LANES_PLUS_D; j++)
 			{
-				power2round(w2_hat[i].poly + j, w2_hat[i].poly[j], lav_k);
+				power2round(w2_hat_2k[i].poly + j, w2_hat_2k[i].poly[j], lav_k);
 			}
 		}
-	} while (norm_check(w2_hat, LAV_N, w2_hat_bound) >> 63);
+	} while (norm_check(w2_hat_2k, LAV_N, w2_hat_bound) >> 63);
 }
