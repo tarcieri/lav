@@ -45,6 +45,12 @@ static inline uint32_t load_24(const unsigned char *x)
 	return ((uint32_t)(*x)) | (((uint32_t)(*(x + 1))) << 8) | (((uint32_t)(*(x + 2))) << 16);
 }
 
+static inline void store_16(unsigned char *x, const uint16_t c)
+{
+	*x = c;
+	*(x + 1) = c >> 8;
+}
+
 static inline void store_32(unsigned char *x, const uint32_t c)
 {
 	*x = c;

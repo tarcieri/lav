@@ -31,8 +31,14 @@ void lanes_plus_rq_crt_inner_product(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq
 void lanes_plus_rq_to_crt(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq *in);
 void lanes_plus_crt_to_rq(LANES_PLUS_Rq *out, const LANES_PLUS_Rq_CRT *in);
 void lanes_plus_crt_to_rounding(LANES_PLUS_Rq *out, const LANES_PLUS_Rq_CRT *in);
+void lanes_plus_rounding_mulq0_to_crt(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq *in);
 
 void lanes_plus_r_mul(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b);
 void lanes_plus_r_add(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b);
+
+void lanes_plus_r_mod2k(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *in, const uint64_t k2);
+void lanes_plus_r2k_mul(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b, const uint64_t k2);
+void lanes_plus_r2k_sub_nomod2k(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b, const uint64_t k2);
+void lanes_plus_r2k_inner_product_nomod2k(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b, const size_t len, const uint64_t k2);
 
 #endif

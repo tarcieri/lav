@@ -20,8 +20,8 @@ typedef struct
 	LANES_PLUS_COM_PUB t;
 	LANES_PLUS_PROOF pi;
 } R_PROOF;
-void r_prove(R_PROOF *out, const R_PP *pp, const R_ULP *ulp, const LANES_PLUS_Rq *s, aes256ctr_ctx *ctx, LANES_PLUS_RHO *rho, const void (*rho_callback)(LANES_PLUS_RHO *, const void *));
-int r_ver(const R_PP *pp, const R_ULP *ulp, const R_PROOF *in, LANES_PLUS_RHO *rho, const void (*rho_callback)(LANES_PLUS_RHO *, const void *));
+void r_prove(R_PROOF *out, const R_PP *pp, const R_ULP *ulp, const LANES_PLUS_Rq *s, aes256ctr_ctx *ctx, LANES_PLUS_RHO *rho);
+int r_ver(const R_PP *pp, const R_ULP *ulp, const R_PROOF *in, LANES_PLUS_RHO *rho);
 
 #endif
 

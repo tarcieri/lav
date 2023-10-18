@@ -88,11 +88,7 @@ static void set_lanes_plus_ulp(LANES_PLUS_Rq_CRT *B_crt, LANES_PLUS_Rq_CRT *t_cr
 		B_crt->poly_p[i] = 0;
 	}
 
-	for (i = 0; i < LANES_PLUS_D; i++)
-	{
-		t_crt->poly_q0[i] = 0;
-		t_crt->poly_p[i] = lanes_plus_modp_then_convert(lanes_plus_q0 * v->poly[i]);
-	}
+	lanes_plus_rounding_mulq0_to_crt(t_crt, v);
 
 	for (i = 0; i < LANES_PLUS_D; i++)
 	{
@@ -122,7 +118,7 @@ static void set_lanes_plus_ulp(LANES_PLUS_Rq_CRT *B_crt, LANES_PLUS_Rq_CRT *t_cr
 	}
 }
 
-void r_prove(R_PROOF *out, const R_PP *pp, const R_ULP *ulp, const LANES_PLUS_Rq *s, aes256ctr_ctx *ctx, LANES_PLUS_RHO *rho, const void (*rho_callback)(LANES_PLUS_RHO *, const void *))
+void r_prove(R_PROOF *out, const R_PP *pp, const R_ULP *ulp, const LANES_PLUS_Rq *s, aes256ctr_ctx *ctx, LANES_PLUS_RHO *rho)
 {
 	LANES_PLUS_Rq e;
 	LANES_PLUS_Rq_CRT e_crt, *s_crt;
@@ -174,10 +170,10 @@ void r_prove(R_PROOF *out, const R_PP *pp, const R_ULP *ulp, const LANES_PLUS_Rq
 		.G2 = G,
 		.dim_r = ulp->dim,
 	};
-	lanes_plus_prove(&(out->pi), pp, lanes_mp_prove, &lanes_plus_ulp, &(out->t), &lanes_plus_com_sec, ctx, rho, rho_callback);
+	lanes_plus_prove(&(out->pi), pp, lanes_mp_prove, &lanes_plus_ulp, &(out->t), &lanes_plus_com_sec, ctx, rho);
 }
 
-int r_ver(const R_PP *pp, const R_ULP *ulp, const R_PROOF *in, LANES_PLUS_RHO *rho, const void (*rho_callback)(LANES_PLUS_RHO *, const void *))
+int r_ver(const R_PP *pp, const R_ULP *ulp, const R_PROOF *in, LANES_PLUS_RHO *rho)
 {
 	LANES_PLUS_Rq_CRT q0_v_crt;
 	int64_t G[LANES_PLUS_D][LANES_PLUS_D * R_GAMMA];
@@ -193,5 +189,5 @@ int r_ver(const R_PP *pp, const R_ULP *ulp, const R_PROOF *in, LANES_PLUS_RHO *r
 		.G2 = G,
 		.dim_r = ulp->dim,
 	};
-	return lanes_plus_ver(pp, lanes_mp_ver, &(lanes_plus_ulp), &(in->t), &(in->pi), rho, rho_callback);
+	return lanes_plus_ver(pp, lanes_mp_ver, &(lanes_plus_ulp), &(in->t), &(in->pi), rho);
 }
