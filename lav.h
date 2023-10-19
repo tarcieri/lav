@@ -32,6 +32,7 @@ typedef struct
 	LANES_PLUS_Rq v;
 	R_PROOF sigma;
 } LAV_VRF;
-void lav_eval(LAV_VRF *out, const LAV_PK *pk, const LAV_SK *sk, const unsigned char *m, const size_t mlen, const LAV_PP *pp, aes256ctr_ctx *ctx);
+void lav_eval(LAV_VRF *out, const LAV_PP *pp, const LAV_PK *pk, const LAV_SK *sk, const unsigned char *m, const size_t mlen, aes256ctr_ctx *ctx);
+int lav_verify(const LAV_PP *pp, const LAV_PK *pk, const unsigned char *m, const size_t mlen, const LAV_VRF *in);
 
 #endif

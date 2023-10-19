@@ -9,7 +9,7 @@ libprg.a: $(OBJS)
 	gcc $(CFLAGS) -o $@ -c $<
 
 aes256ctr.o: aes256ctr.h
-gaussian_avx.o: gaussian_avx.h
+gaussian_avx.o: gaussian_avx.h basic.h
 fips202.o: fips202.h
 
 all: libprg.a
