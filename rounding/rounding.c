@@ -80,8 +80,8 @@ static void set_lanes_plus_ulp(LANES_PLUS_Rq_CRT *B_crt, LANES_PLUS_Rq_CRT *t_cr
 {
 	size_t i, j;
 
-	B_crt->poly_q0[0] = lanes_plus_q0 - 1;
-	B_crt->poly_p[0] = lanes_plus_p - 1;
+	B_crt->poly_q0[0] = 60;
+	B_crt->poly_p[0] = 773725730;
 	for (i = 1; i < LANES_PLUS_D; i++)
 	{
 		B_crt->poly_q0[i] = 0;
