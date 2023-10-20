@@ -128,7 +128,7 @@ void r_prove(R_PROOF *out, const R_PP *pp, const R_ULP *ulp, const LANES_PLUS_Rq
 	LANES_PLUS_Rq_CRT neg_I_crt;
 	int64_t I_d[LANES_PLUS_D][LANES_PLUS_D];
 
-	size_t i, j;
+	size_t i, j, k;
 
 	s_crt = malloc(ulp->dim * sizeof(LANES_PLUS_Rq_CRT));
 
@@ -146,11 +146,18 @@ void r_prove(R_PROOF *out, const R_PP *pp, const R_ULP *ulp, const LANES_PLUS_Rq
 	lanes_plus_rq_crt_sub_nomodq(&e_crt, &e_crt, &q0_v_crt);
 	lanes_plus_crt_to_rq(&e, &e_crt);
 
+	for (i = 0; i < LANES_PLUS_D * R_GAMMA; i++)
+	{
+		b[i] = 0;
+	}
 	for (i = 0; i < LANES_PLUS_D; i++)
 	{
-		for (j = 0; j < R_GAMMA; j++)
+		for (k = 0; k < lanes_plus_q0; k++)
 		{
-			b[R_GAMMA * i + j] = q0_decomp[e.poly[i]][j];
+			for (j = 0; j < R_GAMMA; j++)
+			{
+				b[R_GAMMA * i + j] += (-(1 ^ (ct_neq(e.poly[i], k) >> 63))) & q0_decomp[k][j];
+			}
 		}
 		e.poly[i] -= (lanes_plus_q0 - 1) / 2;
 	}
