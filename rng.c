@@ -9,7 +9,7 @@
 
 static int fd = -1;
 
-int
+void
 randombytes(unsigned char *x, unsigned long long xlen)
 {
   int i;
@@ -34,6 +34,4 @@ randombytes(unsigned char *x, unsigned long long xlen)
     x += i;
     xlen -= i;
   }
-  
-  return 0;
 }
