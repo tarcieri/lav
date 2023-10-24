@@ -742,7 +742,7 @@ void shake256(uint8_t *out, size_t outlen, const uint8_t *in, size_t inlen)
 *              - const uint8_t *in: pointer to input
 *              - size_t inlen: length of input in bytes
 **************************************************/
-void sha3_256(uint8_t *h, const uint8_t *in, size_t inlen)
+void sha3_256(uint8_t h[32], const uint8_t *in, size_t inlen)
 {
   unsigned int i;
   uint64_t s[25];
@@ -762,7 +762,7 @@ void sha3_256(uint8_t *h, const uint8_t *in, size_t inlen)
 *              - const uint8_t *in: pointer to input
 *              - size_t inlen: length of input in bytes
 **************************************************/
-void sha3_512(uint8_t *h, const uint8_t *in, size_t inlen)
+void sha3_512(uint8_t h[64], const uint8_t *in, size_t inlen)
 {
   unsigned int i;
   uint64_t s[25];
@@ -770,25 +770,5 @@ void sha3_512(uint8_t *h, const uint8_t *in, size_t inlen)
   keccak_absorb_once(s, SHA3_512_RATE, in, inlen, 0x06);
   KeccakF1600_StatePermute(s);
   for(i=0;i<8;i++)
-    store64(h+8*i,s[i]);
-}
-
-/*************************************************
-* Name:        sha3_384
-*
-* Description: SHA3-384 with non-incremental API
-*
-* Arguments:   - uint8_t *h: pointer to output (48 bytes)
-*              - const uint8_t *in: pointer to input
-*              - size_t inlen: length of input in bytes
-**************************************************/
-void sha3_384(uint8_t *h, const uint8_t *in, size_t inlen)
-{
-  unsigned int i;
-  uint64_t s[25];
-
-  keccak_absorb_once(s, SHA3_384_RATE, in, inlen, 0x06);
-  KeccakF1600_StatePermute(s);
-  for(i=0;i<6;i++)
     store64(h+8*i,s[i]);
 }
