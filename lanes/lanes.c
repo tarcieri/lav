@@ -76,7 +76,7 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 {
 	LANES_Rqhat g;
 	LANES_Rqhat r_ntt[LANES_SECRET_DIM];
-	LANES_Rqhat y[LANES_SECRET_DIM];
+	LANES_Rqhat y_ntt[LANES_SECRET_DIM];
 	LANES_Rqhat b_y[LANES_N];
 	LANES_Rqhat c_ntt;
 	int64_t l_phi[LANES_AN];
@@ -103,22 +103,22 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 
 	for (i = 0; i < LANES_SECRET_DIM; i++)
 	{
-		gaussian_sampler_s2(y[i].poly, LANES_DHAT, ctx);
+		gaussian_sampler_s2(y_ntt[i].poly, LANES_DHAT, ctx);
 		for (j = 0; j < LANES_DHAT; j++)
 		{
-			y[i].poly[j] = con_add(y[i].poly[j], lanes_qhat);
+			y_ntt[i].poly[j] = con_add(y_ntt[i].poly[j], lanes_qhat);
 		}
-		lanes_rqhat_ntt(y + i);
+		lanes_rqhat_ntt(y_ntt + i);
 	}
 
 	for (i = 0; i < LANES_LHAT; i++)
 	{
-		lanes_rqhat_inner_product_B0(out->w + i, pp->B0[i], y, i);
+		lanes_rqhat_inner_product_B0(out->w + i, pp->B0[i], y_ntt, i);
 	}
 
 	for (i = 0; i < LANES_N; i++)
 	{
-		lanes_rqhat_inner_product_b(b_y + i, pp->b[i], y, i);
+		lanes_rqhat_inner_product_b(b_y + i, pp->b[i], y_ntt, i);
 	}
 
 	LANES_MP_PROVE_IN mp_prove_in = {
@@ -128,7 +128,7 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 		.b = pp->b,
 		.r_ntt = r_ntt,
 		.ctx = ctx,
-		.y = y,
+		.y_ntt = y_ntt,
 		.b_y = b_y,
 	};
 	LANES_MP_PROOF mp_prove = {
@@ -171,7 +171,7 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 		out->h.poly[i * LANES_DELTA] = lanes_modqhat(out->h.poly[i * LANES_DELTA] + x + lanes_qhat - u_gamma);
 	}
 
-	lanes_rqhat_inner_product_nomodqhat_b(&(out->v_prime), pp->b[LANES_N], y, LANES_N);
+	lanes_rqhat_inner_product_nomodqhat_b(&(out->v_prime), pp->b[LANES_N], y_ntt, LANES_N);
 	for (i = 0; i < LANES_N; i++)
 	{
 		for (j = 0; j < LANES_L; j++)
@@ -194,7 +194,7 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 	for (i = 0; i < LANES_SECRET_DIM; i++)
 	{
 		lanes_rqhat_mul(&buf, &c_ntt, r_ntt + i);
-		lanes_rqhat_add(out->z + i, y + i, &buf);
+		lanes_rqhat_add(out->z + i, y_ntt + i, &buf);
 		lanes_rqhat_intt(out->z + i);
 		for (j = 0; j < LANES_DHAT; j++)
 		{

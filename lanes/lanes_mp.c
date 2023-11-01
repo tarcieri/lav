@@ -29,7 +29,7 @@ void lanes_mp_prove(void *mp_out, const void *mp_in)
             }
         }
     }
-    lanes_rqhat_inner_product_nomodqhat_b(&buf, in->b[LANES_N + 2], in->y, LANES_N + 2);
+    lanes_rqhat_inner_product_nomodqhat_b(&buf, in->b[LANES_N + 2], in->y_ntt, LANES_N + 2);
     lanes_rqhat_add(out->tN, out->tN, &buf);
 
     lanes_rqhat_inner_product_nomodqhat_b(out->tN + 1, in->b[LANES_N + 2], in->r_ntt, LANES_N + 2);
@@ -46,7 +46,7 @@ void lanes_mp_prove(void *mp_out, const void *mp_in)
     }
     lanes_rqhat_modqhat(out->tN + 1);
 
-    lanes_rqhat_inner_product_nomodqhat_b(out->v, in->b[LANES_N + 1], in->y, LANES_N + 1);
+    lanes_rqhat_inner_product_nomodqhat_b(out->v, in->b[LANES_N + 1], in->y_ntt, LANES_N + 1);
     for (i = in->m_alpha1; i < in->m_alpha2; i++)
     {
         lanes_rqhat_mul(&buf, alpha_b_y_2 + i, in->b_y + i);

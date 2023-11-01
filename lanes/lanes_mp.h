@@ -14,7 +14,7 @@ typedef struct
 	const LANES_Rqhat (*b)[LANES_SECRET_DIM];
 	const LANES_Rqhat *r_ntt;
 	aes256ctr_ctx *ctx;
-	const LANES_Rqhat *y;
+	const LANES_Rqhat *y_ntt;
 	const LANES_Rqhat *b_y;
 } LANES_MP_PROVE_IN;
 
