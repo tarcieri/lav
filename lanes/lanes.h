@@ -32,7 +32,7 @@ typedef struct {
 	LANES_Rqhat h;
 	LANES_Rqhat v;
 	LANES_Rqhat v_prime;
-	LANES_Rqhat c;
+	LANES_Rqhat_16 c;
 	LANES_Rqhat z[LANES_SECRET_DIM];
 } LANES_PROOF;
 void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_prove)(void *, const void *), const LANES_ULP *ulp, const LANES_COM_SEC *com_sec, const int64_t *m, const size_t m_alpha1, const size_t m_alpha2, aes256ctr_ctx *ctx);

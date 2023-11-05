@@ -52,4 +52,9 @@ static inline int check_rqhat_equal(const LANES_Rqhat *a, const LANES_Rqhat *b)
 	return 1;
 }
 
+typedef struct
+{
+	int16_t poly[LANES_DHAT];
+} LANES_Rqhat_16;
+
 #endif
