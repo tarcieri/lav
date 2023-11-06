@@ -49,27 +49,28 @@ void lanes_sampler_rqhat_1d(LANES_Rqhat *out, const size_t len, aes256ctr_ctx *c
 	}
 }
 
+/* Adopted from poly_challenge in Dilithium */
 void lanes_sampler_c(LANES_Rqhat_16 *out, aes256ctr_ctx *ctx)
 {
 	uint8_t r[AES256CTR_BLOCKBYTES];
-	uint8_t a[LANES_WHAT];
 	uint8_t *r_head;
-	size_t i, j, k, rem = 0;
+	size_t i, j, rem = 0;
 	uint8_t x;
-	uint64_t check;
 	uint64_t rr;
+
+	for (i = 0; i < LANES_DHAT; i++)
+	{
+		out->poly[i] = 0;
+	}
+
+	aes256ctr_squeezeblocks(r, 1, ctx);
+	rr = load_48(r);
+	rem = AES256CTR_BLOCKBYTES - 6;
+	r_head = r + 6;
 
 	for (i = 0; i < LANES_DELTA; i++)
 	{
-		if (rem < 1)
-		{
-			aes256ctr_squeezeblocks(r, 1, ctx);
-			rem = AES256CTR_BLOCKBYTES;
-			r_head = r;
-		}
-		a[i * LANES_WTILDE] = (*(r_head++)) & (LANES_L - 1);
-		rem--;
-		for (j = 1; j < LANES_WTILDE; j++)
+		for (j = LANES_L - LANES_WTILDE; j < LANES_L; j++)
 		{
 			do
 			{
@@ -81,31 +82,10 @@ void lanes_sampler_c(LANES_Rqhat_16 *out, aes256ctr_ctx *ctx)
 				}
 				x = (*(r_head++)) & (LANES_L - 1);
 				rem--;
-				check = ct_neq(x, a[i * LANES_WTILDE]);
-				for (k = 1; k < j; k++)
-				{
-					check &= ct_neq(x, a[i * LANES_WTILDE + k]);
-				}
-			} while (1 ^ (check >> 63));
-			a[i * LANES_WTILDE + j] = x;
+			} while (x > j);
+			out->poly[j * LANES_DELTA + i] = out->poly[x * LANES_DELTA + i];
+			out->poly[x * LANES_DELTA + i] = 1 - 2 * (rr & 0x1);
+			rr >>= 1;
 		}
-		for (j = 0; j < LANES_WTILDE; j++)
-		{
-			a[i * LANES_WTILDE + j] = a[i * LANES_WTILDE + j] * LANES_DELTA + i;
-		}
-	}
-	if (rem < (LANES_WHAT + 7) / 8)
-	{
-		aes256ctr_squeezeblocks(r, 1, ctx);
-		r_head = r;
-	}
-	rr = load_48(r_head);
-	for (i = 0; i < LANES_DHAT; i++)
-	{
-		out->poly[i] = 0;
-	}
-	for (i = 0; i < LANES_WHAT; i++)
-	{
-		out->poly[a[i]] = 1 - 2 * ((rr >> i) & 0x1);
 	}
 }
