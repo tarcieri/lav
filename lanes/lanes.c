@@ -83,7 +83,6 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 	int64_t u_gamma;
 
 	size_t i, j, k;
-	LANES_Rqhat buf;
 
 	g.poly[0] = 0;
 	lanes_sampler_rqhat(g.poly + 1, LANES_DHAT - 1, ctx);
