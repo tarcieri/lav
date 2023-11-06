@@ -186,21 +186,11 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 	lanes_rqhat_modqhat(&(out->v_prime));
 
 	lanes_sampler_c(&(out->c), ctx);
-	for (i = 0; i < LANES_DHAT; i++)
-	{
-		c_ntt.poly[i] = con_add(out->c.poly[i], lanes_qhat);
-	}
-	lanes_rqhat_ntt(&c_ntt);
 
 	for (i = 0; i < LANES_SECRET_DIM; i++)
 	{
-		lanes_rqhat_mul(&buf, &c_ntt, r_ntt + i);
-		lanes_rqhat_add(out->z + i, y_ntt + i, &buf);
-		lanes_rqhat_intt(out->z + i);
-		for (j = 0; j < LANES_DHAT; j++)
-		{
-			out->z[i].poly[j] -= ((-(((uint64_t)1) ^ ((out->z[i].poly[j] - (lanes_qhat + 1) / 2) >> 63))) & lanes_qhat);
-		}
+		lanes_r_pspm(out->z + i, &(out->c), com_sec->r + i);
+		lanes_r_add(out->z + i, y + i, out->z + i);
 	}
 }
 

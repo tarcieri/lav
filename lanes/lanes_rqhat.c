@@ -186,3 +186,42 @@ void lanes_rqhat_inner_product_b(LANES_Rqhat *out, const LANES_Rqhat *bvec, cons
 	lanes_rqhat_inner_product_nomodqhat_b(out, bvec, x, index);
 	lanes_rqhat_modqhat(out);
 }
+
+/* Algorithm 5 in: Jieyu Zheng, Feng He, Shiyu Shen, Chenxi Xue, & Yunlei Zhao. (2022). Parallel Small Polynomial Multiplication for Dilithium: A Faster Design and Implementation. ACSAC 2022. */
+void lanes_r_pspm(LANES_Rqhat_16 *u, const LANES_Rqhat_16 *c, const LANES_Rqhat_16 *a)
+{
+	int16_t w[LANES_DHAT * 2] = {0};
+	size_t i, j;
+
+	for (i = 0; i < LANES_DHAT; i++)
+	{
+		if (c->poly[i] == 1)
+		{
+			for (j = 0; j < LANES_DHAT; j++)
+			{
+				w[i + j] += a->poly[j];
+			}
+		}
+		if (c->poly[i] == -1)
+		{
+			for (j = 0; j < LANES_DHAT; j++)
+			{
+				w[i + j] -= a->poly[j];
+			}
+		}
+	}
+	for (i = 0; i < LANES_DHAT; i++)
+	{
+		u->poly[i] = w[i] - w[i + LANES_DHAT];
+	}
+}
+
+void lanes_r_add(LANES_Rqhat_16 *out, const LANES_Rqhat_16 *a, const LANES_Rqhat_16 *b)
+{
+	size_t i;
+
+	for (i = 0; i < LANES_DHAT; i++)
+	{
+		out->poly[i] = a->poly[i] + b->poly[i];
+	}
+}

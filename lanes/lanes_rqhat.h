@@ -57,4 +57,7 @@ typedef struct
 	int16_t poly[LANES_DHAT];
 } LANES_Rqhat_16;
 
+void lanes_r_pspm(LANES_Rqhat_16 *u, const LANES_Rqhat_16 *c, const LANES_Rqhat_16 *a);
+void lanes_r_add(LANES_Rqhat_16 *out, const LANES_Rqhat_16 *a, const LANES_Rqhat_16 *b);
+
 #endif
