@@ -79,7 +79,6 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 	LANES_Rqhat_16 y[LANES_SECRET_DIM];
 	LANES_Rqhat y_ntt[LANES_SECRET_DIM];
 	LANES_Rqhat b_y[LANES_N];
-	LANES_Rqhat c_ntt;
 	int64_t l_phi[LANES_AN];
 	int64_t u_gamma;
 
