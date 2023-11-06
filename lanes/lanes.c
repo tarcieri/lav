@@ -76,6 +76,7 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 {
 	LANES_Rqhat g;
 	LANES_Rqhat r_ntt[LANES_SECRET_DIM];
+	LANES_Rqhat_16 y[LANES_SECRET_DIM];
 	LANES_Rqhat y_ntt[LANES_SECRET_DIM];
 	LANES_Rqhat b_y[LANES_N];
 	LANES_Rqhat c_ntt;
@@ -103,10 +104,10 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 
 	for (i = 0; i < LANES_SECRET_DIM; i++)
 	{
-		gaussian_sampler_s2(y_ntt[i].poly, LANES_DHAT, ctx);
+		gaussian_sampler_s2(y[i].poly, LANES_DHAT, ctx);
 		for (j = 0; j < LANES_DHAT; j++)
 		{
-			y_ntt[i].poly[j] = con_add(y_ntt[i].poly[j], lanes_qhat);
+			y_ntt[i].poly[j] = con_add(y[i].poly[j], lanes_qhat);
 		}
 		lanes_rqhat_ntt(y_ntt + i);
 	}

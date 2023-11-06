@@ -15,7 +15,7 @@ typedef struct {
 	LANES_Rqhat t[LANES_N];
 } LANES_COM_PUB;
 typedef struct {
-	LANES_Rqhat r[LANES_SECRET_DIM];
+	LANES_Rqhat_16 r[LANES_SECRET_DIM];
 } LANES_COM_SEC;
 void lanes_com(LANES_COM_PUB *pub, LANES_COM_SEC *sec, const LANES_PP *pp, const int64_t *m, aes256ctr_ctx *ctx);
 

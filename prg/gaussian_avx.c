@@ -327,7 +327,7 @@ static inline void uniform_sampler_phieta(unsigned char *r, __m256i *y1, __m256i
 /* binary sampling algorithm
  * we compute 8 samples every time by using the AVX2,
  * then do the rejection */
-void gaussian_sampler_s1(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
+void gaussian_sampler_s1(int16_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
 {
 	__m256i v_x, v_y1, v_y2, v_z, v_b_in;
 	uint64_t z[8] __attribute__ ((aligned (32)));
@@ -381,7 +381,7 @@ void gaussian_sampler_s1(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
 	}
 }
 
-void gaussian_sampler_s2(int64_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
+void gaussian_sampler_s2(int16_t *sample, uint32_t slen, aes256ctr_ctx *ctx)
 {
 	__m256i v_x, v_y1, v_y2, v_z, v_b_in;
 	uint64_t z[8] __attribute__ ((aligned (32)));
