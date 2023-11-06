@@ -142,10 +142,10 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 
 	for (i = 0; i < LANES_AN; i++)
 	{
-		l_phi[i] = lanes_modqhat_plantard(ulp->A[0][i], out->gamma[0]);
+		l_phi[i] = lanes_modqhat_plantard(con_add(ulp->A[0][i], lanes_qhat), out->gamma[0]);
 		for (j = 1; j < ulp->Am; j++)
 		{
-			l_phi[i] = lanes_modqhat(l_phi[i] + lanes_modqhat_plantard(ulp->A[j][i], out->gamma[j]));
+			l_phi[i] = lanes_modqhat(l_phi[i] + lanes_modqhat_plantard(con_add(ulp->A[j][i], lanes_qhat), out->gamma[j]));
 		}
 		l_phi[i] = lanes_modqhat_plantard_convert(LANES_L * l_phi[i]);
 	}
@@ -154,10 +154,10 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 	{
 		out->h.poly[i] = g.poly[i];
 	}
-	u_gamma = lanes_modqhat_plantard(ulp->u[0], out->gamma[0]);
+	u_gamma = lanes_modqhat_plantard(con_add(ulp->u[0], lanes_qhat), out->gamma[0]);
 	for (i = 1; i < ulp->Am; i++)
 	{
-		u_gamma = lanes_modqhat(u_gamma + lanes_modqhat_plantard(ulp->u[i], out->gamma[i]));
+		u_gamma = lanes_modqhat(u_gamma + lanes_modqhat_plantard(con_add(ulp->u[i], lanes_qhat), out->gamma[i]));
 	}
 	u_gamma = lanes_modqhat_plantard_convert(u_gamma);
 	for (i = 0; i < LANES_L; i++)
@@ -281,18 +281,18 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 
 	for (i = 0; i < LANES_AN; i++)
 	{
-		l_phi[i] = lanes_modqhat_plantard(ulp->A[0][i], pi->gamma[0]);
+		l_phi[i] = lanes_modqhat_plantard(con_add(ulp->A[0][i], lanes_qhat), pi->gamma[0]);
 		for (j = 1; j < ulp->Am; j++)
 		{
-			l_phi[i] = lanes_modqhat(l_phi[i] + lanes_modqhat_plantard(ulp->A[j][i], pi->gamma[j]));
+			l_phi[i] = lanes_modqhat(l_phi[i] + lanes_modqhat_plantard(con_add(ulp->A[j][i], lanes_qhat), pi->gamma[j]));
 		}
 		l_phi[i] = lanes_modqhat_plantard_convert(LANES_L * l_phi[i]);
 	}
 
-	u_gamma = lanes_modqhat_plantard(ulp->u[0], pi->gamma[0]);
+	u_gamma = lanes_modqhat_plantard(con_add(ulp->u[0], lanes_qhat), pi->gamma[0]);
 	for (i = 1; i < ulp->Am; i++)
 	{
-		u_gamma = lanes_modqhat(u_gamma + lanes_modqhat_plantard(ulp->u[i], pi->gamma[i]));
+		u_gamma = lanes_modqhat(u_gamma + lanes_modqhat_plantard(con_add(ulp->u[i], lanes_qhat), pi->gamma[i]));
 	}
 	u_gamma = lanes_modqhat_plantard_convert(u_gamma);
 	for (i = 0; i < LANES_DHAT; i++)
