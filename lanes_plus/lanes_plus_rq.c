@@ -13,8 +13,8 @@ static void rq0_mul(int32_t *out, const int32_t *a, const int32_t *b)
 	/* Layer 1 Karatsuba+schoolbook multiplication */
 	for (i = 0; i < LANES_PLUS_D / 2; i++)
 	{
-		a1[i] = con_add(a[i] - a[i + LANES_PLUS_D / 2], lanes_plus_q0);
-		b1[i] = con_add(b[i + LANES_PLUS_D / 2] - b[i], lanes_plus_q0);
+		a1[i] = a[i] - a[i + LANES_PLUS_D / 2];
+		b1[i] = b[i + LANES_PLUS_D / 2] - b[i];
 	}
 	for (i = 0; i < LANES_PLUS_D / 2; i++)
 	{
