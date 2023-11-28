@@ -16,7 +16,7 @@ typedef struct
 } LANES_PLUS_Rq;
 typedef struct
 {
-	int64_t poly_q0[LANES_PLUS_D];
+	int32_t poly_q0[LANES_PLUS_D];
 	int64_t poly_p[LANES_PLUS_D];
 } LANES_PLUS_Rq_CRT;
 
