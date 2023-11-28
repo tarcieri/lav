@@ -45,7 +45,7 @@ static void rp_mul(int64_t *out, const int64_t *a, const int64_t *b)
 	int64_t a1[LANES_PLUS_D / 2], b1[LANES_PLUS_D / 2];
 	size_t i, j;
 	int64_t x;
-	const uint64_t p0 = lanes_plus_p * 32;
+	const uint64_t p0 = lanes_plus_p * 64;
 
 	/* Layer 1 Karatsuba+schoolbook multiplication */
 	for (i = 0; i < LANES_PLUS_D / 2; i++)
