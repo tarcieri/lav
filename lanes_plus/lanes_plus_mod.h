@@ -14,6 +14,11 @@ static inline uint64_t lanes_plus_modp_plantard(const uint64_t a, const uint64_t
 	return lanes_plantard(a, b, 5206161166958592001ULL, lanes_plus_p);
 }
 
+static inline uint64_t lanes_plus_modp_plantard_const(const uint64_t a, const uint64_t b)
+{
+	return lanes_plantard(a, b, 1, lanes_plus_p);
+}
+
 static inline uint64_t lanes_plus_modp_plantard_convert(const uint64_t a)
 {
 	return lanes_plantard_const(a, 12191446746712278813ULL, lanes_plus_p);

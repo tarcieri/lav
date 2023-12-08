@@ -36,4 +36,10 @@ void lanes_plus_rounding_mulq0_to_crt(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_R
 void lanes_plus_r_mul(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b);
 void lanes_plus_r_add(LANES_PLUS_Rq *out, const LANES_PLUS_Rq *a, const LANES_PLUS_Rq *b);
 
+void rp_ntt(int64_t *a);
+void rp_intt(int64_t *a);
+void lanes_plus_rq_crt_mul_ntt(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, const LANES_PLUS_Rq_CRT *b);
+void lanes_plus_rq_crt_inner_product_nomodq_ntt(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, const LANES_PLUS_Rq_CRT *b, const size_t len);
+void lanes_plus_rq_crt_inner_product_ntt(LANES_PLUS_Rq_CRT *out, const LANES_PLUS_Rq_CRT *a, const LANES_PLUS_Rq_CRT *b, const size_t len);
+
 #endif
