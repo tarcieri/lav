@@ -16,19 +16,21 @@ void lav_paramgen(LAV_PP *pp, aes256ctr_ctx *ctx)
 
 void lav_keygen(LAV_PK *pk, LAV_SK *sk, const LAV_PP *pp, aes256ctr_ctx *ctx)
 {
-	LANES_PLUS_Rq_CRT s_crt[LAV_L], As_crt;
+	LANES_PLUS_Rq_CRT s_crt_ntt[LAV_L], As_crt_ntt;
 	size_t i, j;
 
 	lav_sampler_ternary_1d(sk->s, LAV_L, ctx);
 
 	for (i = 0; i < LAV_L; i++)
 	{
-		lanes_plus_rq_to_crt(s_crt + i, sk->s + i);
+		lanes_plus_rq_to_crt(s_crt_ntt + i, sk->s + i);
+		rp_ntt(s_crt_ntt[i].poly_p);
 	}
 	for (i = 0; i < LAV_N; i++)
 	{
-		lanes_plus_rq_crt_inner_product_nomodq(&As_crt, pp->A_crt[i], s_crt, LAV_L);
-		lanes_plus_crt_to_rounding(pk->t + i, &As_crt);
+		lanes_plus_rq_crt_inner_product_ntt(&As_crt_ntt, pp->A_crt[i], s_crt_ntt, LAV_L);
+		rp_intt(As_crt_ntt.poly_p);
+		lanes_plus_crt_to_rounding(pk->t + i, &As_crt_ntt);
 	}
 }
 
@@ -46,17 +48,30 @@ static void eval_callback(void *out, const void *in)
 	LANES_PLUS_RHO *rho = (LANES_PLUS_RHO *)out;
 	LANES_PLUS_Rq_CRT (*A_crt)[LAV_L] = (LANES_PLUS_Rq_CRT (*)[LAV_L])rho->extra;
 	LANES_PLUS_Rq_CRT *y_crt = (LANES_PLUS_Rq_CRT *)in;
-	LANES_PLUS_Rq_CRT Ay_crt;
+	LANES_PLUS_Rq_CRT Ay_crt_ntt;
 	LANES_PLUS_Rq w;
 
 	size_t i, j;
 	int64_t tmp;
 
 	unsigned char *buf = rho->rho;
+
+	LANES_PLUS_Rq_CRT y_crt_ntt[LAV_L];
+	for (i = 0; i < LAV_L; i++)
+	{
+		for (j = 0; j < LANES_PLUS_D; j++)
+		{
+			y_crt_ntt[i].poly_q0[j] = y_crt[i].poly_q0[j];
+			y_crt_ntt[i].poly_p[j] = y_crt[i].poly_p[j];
+		}
+		rp_ntt(y_crt_ntt[i].poly_p);
+	}
+
 	for (i = 0; i < LAV_N; i++)
 	{
-		lanes_plus_rq_crt_inner_product_nomodq(&Ay_crt, A_crt[i], y_crt, LAV_L);
-		lanes_plus_crt_to_rq(&w, &Ay_crt);
+		lanes_plus_rq_crt_inner_product_ntt(&Ay_crt_ntt, A_crt[i], y_crt_ntt, LAV_L);
+		rp_intt(Ay_crt_ntt.poly_p);
+		lanes_plus_crt_to_rq(&w, &Ay_crt_ntt);
 		for (j = 0; j < LANES_PLUS_D; j++)
 		{
 			store_16(buf, power2round(&tmp, w.poly[j], lav_k));
@@ -65,26 +80,29 @@ static void eval_callback(void *out, const void *in)
 	}
 }
 
-static inline void compute_w2(LANES_PLUS_Rq *w2, const LANES_PLUS_Rq_CRT A_crt[][LAV_L], const LANES_PLUS_Rq *z, const LANES_PLUS_Rq *c, const LANES_PLUS_Rq_CRT *q0t_crt)
+static inline void compute_w2(LANES_PLUS_Rq *w2, const LANES_PLUS_Rq_CRT A_crt[][LAV_L], const LANES_PLUS_Rq *z, const LANES_PLUS_Rq *c, const LANES_PLUS_Rq_CRT *q0t_crt_ntt)
 {
-	LANES_PLUS_Rq_CRT z_crt[LAV_L];
-	LANES_PLUS_Rq_CRT c_crt;
-	LANES_PLUS_Rq_CRT c_q0t_crt;
-	LANES_PLUS_Rq_CRT w2_crt;
+	LANES_PLUS_Rq_CRT z_crt_ntt[LAV_L];
+	LANES_PLUS_Rq_CRT c_crt_ntt;
+	LANES_PLUS_Rq_CRT c_q0t_crt_ntt;
+	LANES_PLUS_Rq_CRT w2_crt_ntt;
 
 	size_t i, j;
 
 	for (i = 0; i < LAV_L; i++)
 	{
-		lanes_plus_rq_to_crt(z_crt + i, z + i);
+		lanes_plus_rq_to_crt(z_crt_ntt + i, z + i);
+		rp_ntt(z_crt_ntt[i].poly_p);
 	}
-	lanes_plus_rq_to_crt(&c_crt, c);
+	lanes_plus_rq_to_crt(&c_crt_ntt, c);
+	rp_ntt(c_crt_ntt.poly_p);
 	for (i = 0; i < LAV_N; i++)
 	{
-		lanes_plus_rq_crt_inner_product_nomodq(&w2_crt, A_crt[i], z_crt, LAV_L);
-		lanes_plus_rq_crt_mul(&c_q0t_crt, &c_crt, q0t_crt + i);
-		lanes_plus_rq_crt_sub_nomodq(&w2_crt, &w2_crt, &c_q0t_crt);
-		lanes_plus_crt_to_rq(w2 + i, &w2_crt);
+		lanes_plus_rq_crt_inner_product_nomodq_ntt(&w2_crt_ntt, A_crt[i], z_crt_ntt, LAV_L);
+		lanes_plus_rq_crt_mul_ntt(&c_q0t_crt_ntt, &c_crt_ntt, q0t_crt_ntt + i);
+		lanes_plus_rq_crt_sub(&w2_crt_ntt, &w2_crt_ntt, &c_q0t_crt_ntt);
+		rp_intt(w2_crt_ntt.poly_p);
+		lanes_plus_crt_to_rq(w2 + i, &w2_crt_ntt);
 	}
 }
 
@@ -94,7 +112,7 @@ void lav_eval(LAV_VRF *out, const LAV_PP *pp, const LAV_PK *pk, const LAV_SK *sk
 	LANES_PLUS_Rq_CRT b_crt[LAV_L];
 	LANES_PLUS_Rq_CRT s_crt[LAV_L];
 	LANES_PLUS_Rq_CRT bs_crt;
-	LANES_PLUS_Rq_CRT q0t_crt[LAV_N];
+	LANES_PLUS_Rq_CRT q0t_crt_ntt[LAV_N];
 	LANES_PLUS_Rq w2_hat_2k[LAV_N];
 
 	size_t i, j;
@@ -122,14 +140,15 @@ void lav_eval(LAV_VRF *out, const LAV_PP *pp, const LAV_PK *pk, const LAV_SK *sk
 
 	for (i = 0; i < LAV_N; i++)
 	{
-		lanes_plus_rounding_mulq0_to_crt(q0t_crt + i, pk->t + i);
+		lanes_plus_rounding_mulq0_to_crt(q0t_crt_ntt + i, pk->t + i);
+		rp_ntt(q0t_crt_ntt[i].poly_p);
 	}
 
 	do
 	{
 		r_prove(&(out->sigma), &(pp->pp_prime), &ulp, sk->s, ctx, &rho);
 
-		compute_w2(w2_hat_2k, pp->A_crt, out->sigma.pi.z, &(out->sigma.pi.c), q0t_crt);
+		compute_w2(w2_hat_2k, pp->A_crt, out->sigma.pi.z, &(out->sigma.pi.c), q0t_crt_ntt);
 
 		for (i = 0; i < LAV_N; i++)
 		{
@@ -163,7 +182,7 @@ static void ver_callback(void *out, const void *in)
 int lav_verify(const LAV_PP *pp, const LAV_PK *pk, const unsigned char *m, const size_t mlen, const LAV_VRF *in)
 {
 	LANES_PLUS_Rq_CRT b_crt[LAV_L];
-	LANES_PLUS_Rq_CRT q0t_crt[LAV_N];
+	LANES_PLUS_Rq_CRT q0t_crt_ntt[LAV_N];
 	LANES_PLUS_Rq w2_prime[LAV_N];
 
 	size_t i;
@@ -172,9 +191,10 @@ int lav_verify(const LAV_PP *pp, const LAV_PK *pk, const unsigned char *m, const
 
 	for (i = 0; i < LAV_N; i++)
 	{
-		lanes_plus_rounding_mulq0_to_crt(q0t_crt + i, pk->t + i);
+		lanes_plus_rounding_mulq0_to_crt(q0t_crt_ntt + i, pk->t + i);
+		rp_ntt(q0t_crt_ntt[i].poly_p);
 	}
-	compute_w2(w2_prime, pp->A_crt, in->sigma.pi.z, &(in->sigma.pi.c), q0t_crt);
+	compute_w2(w2_prime, pp->A_crt, in->sigma.pi.z, &(in->sigma.pi.c), q0t_crt_ntt);
 
 	R_ULP ulp = {
 		.B_crt = b_crt,
