@@ -1,3 +1,6 @@
+/* Ring arithmetic used by [ENS20].
+ * Parameters are set according to "Setting internal parameters for LANES" in Sec. 6.5 of the LaV */
+
 #ifndef _H_LANES_RQHAT
 #define _H_LANES_RQHAT
 

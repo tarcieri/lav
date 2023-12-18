@@ -6,6 +6,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* LANES.Gen
+ *
+ * Input:
+ * ctx: PRG
+ *
+ * Output:
+ * out: LANES_PP */
 void lanes_gen(LANES_PP *out, aes256ctr_ctx *ctx)
 {
 	size_t i, j, k;
@@ -43,6 +50,16 @@ void lanes_gen(LANES_PP *out, aes256ctr_ctx *ctx)
 	}
 }
 
+/* LANES.Com
+ *
+ * Input:
+ * pp: LANES_PP
+ * m: the message
+ * ctx: PRG
+ *
+ * Output:
+ * pub: LANES_COM_PUB
+ * sec: LANES_COM_SEC */
 void lanes_com(LANES_COM_PUB *pub, LANES_COM_SEC *sec, const LANES_PP *pp, const int64_t *m, aes256ctr_ctx *ctx)
 {
 	size_t i, j;
@@ -72,6 +89,19 @@ void lanes_com(LANES_COM_PUB *pub, LANES_COM_SEC *sec, const LANES_PP *pp, const
 	}
 }
 
+/* LANES.Prove
+ *
+ * Input:
+ * pp: LANES_PP
+ * lanes_mp_prove: the linear proof algorithm
+ * ulp: LANES_ULP
+ * com_sec: LANES_COM_SEC
+ * m: the message
+ * m_alpha1, m_alpha2: the (m_alpha1)-th,...,(m_alpha2-1)-th NTT slots in the message are ternary
+ * ctx: PRG
+ *
+ * Output:
+ * out: LANES_PROOF */
 void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_prove)(void *, const void *), const LANES_ULP *ulp, const LANES_COM_SEC *com_sec, const int64_t *m, const size_t m_alpha1, const size_t m_alpha2, aes256ctr_ctx *ctx)
 {
 	LANES_Rqhat g;
@@ -193,6 +223,18 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 }
 
 static const uint64_t z_norm2_bound = 403616040;
+
+/* LANES.Ver
+ *
+ * Input:
+ * pp: LANES_PP
+ * lanes_mp_ver: the verification algorithm of the linear proof
+ * ulp: LANES_ULP
+ * com_pub: LANES_COM_PUB
+ * pi: LANES_PROOF
+ * m_alpha1, m_alpha2: the (m_alpha1)-th,...,(m_alpha2-1)-th NTT slots in the message are ternary
+ *
+ * Return: 0/1 */
 int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const LANES_ULP *ulp, const LANES_COM_PUB *com_pub, const LANES_PROOF *pi, const size_t m_alpha1, const size_t m_alpha2)
 {
 	LANES_Rqhat c_ntt;
