@@ -17,6 +17,7 @@ void lanes_gen(LANES_PP *out, aes256ctr_ctx *ctx)
 {
 	size_t i, j, k;
 
+	/* B_0, b_i are set similarly to the Appendix C of [ENS20] */
 	for (i = 0; i < LANES_LHAT; i++)
 	{
 		for (j = 0; j < LANES_LHAT; j++)
@@ -65,6 +66,7 @@ void lanes_com(LANES_COM_PUB *pub, LANES_COM_SEC *sec, const LANES_PP *pp, const
 	size_t i, j;
 	LANES_Rqhat r_ntt[LANES_SECRET_DIM];
 
+	/* Sample r */
 	for (i = 0; i < LANES_SECRET_DIM; i++)
 	{
 		gaussian_sampler_s1(sec->r[i].poly, LANES_DHAT, ctx);
@@ -74,10 +76,12 @@ void lanes_com(LANES_COM_PUB *pub, LANES_COM_SEC *sec, const LANES_PP *pp, const
 		}
 		lanes_rqhat_ntt(r_ntt + i);
 	}
+	/* t_0 = B_0 * r */
 	for (i = 0; i < LANES_LHAT; i++)
 	{
 		lanes_rqhat_inner_product_B0(pub->t0 + i, pp->B0[i], r_ntt, i);
 	}
+	/* t_j = <b_j, r> + s_j */
 	for (i = 0; i < LANES_N; i++)
 	{
 		lanes_rqhat_inner_product_nomodqhat_b(pub->t + i, pp->b[i], r_ntt, i);
@@ -114,6 +118,7 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 
 	size_t i, j, k;
 
+	/* Set g */
 	g.poly[0] = 0;
 	lanes_sampler_rqhat(g.poly + 1, LANES_DHAT - 1, ctx);
 	lanes_rqhat_ntt(&g);
@@ -127,9 +132,11 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 		lanes_rqhat_ntt(r_ntt + i);
 	}
 
+	/* t_{N + 1} = <b_{N + 1}, r> + g */
 	lanes_rqhat_inner_product_nomodqhat_b(out->tN, pp->b[LANES_N], r_ntt, LANES_N);
 	lanes_rqhat_add(out->tN, out->tN, &g);
 
+	/* Sample y_0 */
 	for (i = 0; i < LANES_SECRET_DIM; i++)
 	{
 		gaussian_sampler_s2(y[i].poly, LANES_DHAT, ctx);
@@ -140,16 +147,19 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 		lanes_rqhat_ntt(y_ntt + i);
 	}
 
+	/* w_0 = B_0 * y_0 */
 	for (i = 0; i < LANES_LHAT; i++)
 	{
 		lanes_rqhat_inner_product_B0(out->w + i, pp->B0[i], y_ntt, i);
 	}
 
+	/* <b_j, y_0> */
 	for (i = 0; i < LANES_N; i++)
 	{
 		lanes_rqhat_inner_product_b(b_y + i, pp->b[i], y_ntt, i);
 	}
 
+	/* Compute the MP proof */
 	LANES_MP_PROVE_IN mp_prove_in = {
 		.m = m,
 		.m_alpha1 = m_alpha1,
@@ -167,9 +177,11 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 	};
 	lanes_mp_prove(&mp_prove, &mp_prove_in);
 
+	/* Sample \gamma_0 */
 	out->gamma = malloc(ulp->Am * sizeof(int64_t));
 	lanes_sampler_rqhat(out->gamma, ulp->Am, ctx);
 
+	/* A^T * \gamma_0 = NTT(\phi_1)||...||NTT(\phi_N) */
 	for (i = 0; i < LANES_AN; i++)
 	{
 		l_phi[i] = lanes_modqhat_plantard(con_add(ulp->A[0][i], lanes_qhat), out->gamma[0]);
@@ -179,7 +191,7 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 		}
 		l_phi[i] = lanes_modqhat_plantard_convert(LANES_L * l_phi[i]);
 	}
-
+	/* h = g + \sum_{i=1}^N d * \phi_j * s_j - <u, \gamma_0> */
 	for (i = 0; i < LANES_DHAT; i++)
 	{
 		out->h.poly[i] = g.poly[i];
@@ -199,7 +211,7 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 		}
 		out->h.poly[i * LANES_DELTA] = lanes_modqhat(out->h.poly[i * LANES_DELTA] + x + lanes_qhat - u_gamma);
 	}
-
+	/* v'_0 = \sum_{j=1}^N <d * \phi_j * b_j, y_0> */
 	lanes_rqhat_inner_product_nomodqhat_b(&(out->v_prime), pp->b[LANES_N], y_ntt, LANES_N);
 	for (i = 0; i < LANES_N; i++)
 	{
@@ -212,9 +224,9 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
 		}
 	}
 	lanes_rqhat_modqhat(&(out->v_prime));
-
+	/* Sample c */
 	lanes_sampler_c(&(out->c), ctx);
-
+	/* z_0 = y_0 + c * r */
 	for (i = 0; i < LANES_SECRET_DIM; i++)
 	{
 		lanes_r_pspm(out->z + i, &(out->c), com_sec->r + i);
@@ -249,7 +261,7 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 
 	size_t i, j, k;
 	LANES_Rqhat b_z[LANES_N];
-
+	/* ||z_0|| <? \beta */
 	int64_t z_norm2 = 0;
 	for (i = 0; i < LANES_SECRET_DIM; i++)
 	{
@@ -277,7 +289,7 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 		c_ntt.poly[i] = con_add(pi->c.poly[i], lanes_qhat);
 	}
 	lanes_rqhat_ntt(&c_ntt);
-
+	/* B_0 * z_0 =? w_0 + t_0 */
 	for (i = 0; i < LANES_LHAT; i++)
 	{
 		lanes_rqhat_inner_product_B0(&B0z, pp->B0[i], z_ntt, i);
@@ -288,12 +300,12 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 			return 0;
 		}
 	}
-
+	/* <b_j, z_0> */
 	for (i = 0; i < LANES_N; i++)
 	{
 		lanes_rqhat_inner_product_b(b_z + i, pp->b[i], z_ntt, i);
 	}
-
+	/* Verify the MP proof */
 	LANES_MP_VER mp_ver = {
 		.t = com_pub->t,
 		.tN = pi->tN + 1,
@@ -310,7 +322,7 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 	{
 		return 0;
 	}
-
+	/* h_0 =? 0 */
 	for (i = 0; i < LANES_DHAT; i++)
 	{
 		h_intt.poly[i] = pi->h.poly[i];
@@ -320,7 +332,7 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 	{
 		return 0;
 	}
-
+	/* A^T * \gamma_0 = NTT(\phi_1)||...||NTT(\phi_N) */
 	for (i = 0; i < LANES_AN; i++)
 	{
 		l_phi[i] = lanes_modqhat_plantard(con_add(ulp->A[0][i], lanes_qhat), pi->gamma[0]);
@@ -330,7 +342,7 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 		}
 		l_phi[i] = lanes_modqhat_plantard_convert(LANES_L * l_phi[i]);
 	}
-
+	/* \tau = \sum_{j=1}^N d * \phi_j * t_j - <u, \gamma_0> */
 	u_gamma = lanes_modqhat_plantard(con_add(ulp->u[0], lanes_qhat), pi->gamma[0]);
 	for (i = 1; i < ulp->Am; i++)
 	{
@@ -355,7 +367,7 @@ int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const
 			}
 		}
 	}
-
+	/* \sum_{j=1}^N d * \phi_j * <b_j, z_0> + <b_{N + 1}, z_0> =? v'_0 + c * (\tau + t_{N + 1} - h) */
 	lanes_rqhat_inner_product_nomodqhat_b(&v_prime_lhs, pp->b[LANES_N], z_ntt, LANES_N);
 	for (i = 0; i < LANES_N; i++)
 	{
