@@ -9,8 +9,7 @@ int lanes_mp_ver(const void *mp);
 #include "lanes_rqhat.h"
 #include "aes256ctr.h"
 /* Inputs of computing the MP proof */
-typedef struct
-{
+typedef struct {
 	const int64_t *m;
 	const size_t m_alpha1, m_alpha2;
 	const LANES_Rqhat (*b)[LANES_SECRET_DIM];
@@ -20,15 +19,13 @@ typedef struct
 	const LANES_Rqhat *b_y;
 } LANES_MP_PROVE_IN;
 /* Outputs of the MP proof */
-typedef struct
-{
+typedef struct {
 	LANES_Rqhat *tN;
 	LANES_Rqhat *alpha;
 	LANES_Rqhat *v;
 } LANES_MP_PROOF;
 /* Inputs of verifying the MP proof */
-typedef struct
-{
+typedef struct {
 	const LANES_Rqhat *t;
 	const LANES_Rqhat *tN;
 	const LANES_Rqhat *alpha;
@@ -41,4 +38,3 @@ typedef struct
 } LANES_MP_VER;
 
 #endif
-

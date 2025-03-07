@@ -47,7 +47,8 @@ typedef struct {
  * Output:
  * pub: LANES_COM_PUB
  * sec: LANES_COM_SEC */
-void lanes_com(LANES_COM_PUB *pub, LANES_COM_SEC *sec, const LANES_PP *pp, const int64_t *m, aes256ctr_ctx *ctx);
+void lanes_com(LANES_COM_PUB *pub, LANES_COM_SEC *sec, const LANES_PP *pp,
+	       const int64_t *m, aes256ctr_ctx *ctx);
 
 /* LANES_ULP := (A, u)
  * Am is the number of rows m of A */
@@ -83,7 +84,11 @@ typedef struct {
  *
  * Output:
  * out: LANES_PROOF */
-void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_prove)(void *, const void *), const LANES_ULP *ulp, const LANES_COM_SEC *com_sec, const int64_t *m, const size_t m_alpha1, const size_t m_alpha2, aes256ctr_ctx *ctx);
+void lanes_prove(LANES_PROOF *out, const LANES_PP *pp,
+		 const void (*lanes_mp_prove)(void *, const void *),
+		 const LANES_ULP *ulp, const LANES_COM_SEC *com_sec,
+		 const int64_t *m, const size_t m_alpha1, const size_t m_alpha2,
+		 aes256ctr_ctx *ctx);
 
 /* LANES.Ver
  *
@@ -96,6 +101,9 @@ void lanes_prove(LANES_PROOF *out, const LANES_PP *pp, const void (*lanes_mp_pro
  * m_alpha1, m_alpha2: the (m_alpha1)-th,...,(m_alpha2-1)-th NTT slots in the message are ternary
  *
  * Return: 0/1 */
-int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *), const LANES_ULP *ulp, const LANES_COM_PUB *com_pub, const LANES_PROOF *pi, const size_t m_alpha1, const size_t m_alpha2);
+int lanes_ver(const LANES_PP *pp, const int (*lanes_mp_ver)(const void *),
+	      const LANES_ULP *ulp, const LANES_COM_PUB *com_pub,
+	      const LANES_PROOF *pi, const size_t m_alpha1,
+	      const size_t m_alpha2);
 
 #endif

@@ -18,8 +18,7 @@ int main(void)
 	LAV_VRF vrf;
 	int res;
 	long long cycle1, cycle2, cycle3, cycle4, cycle5;
-	for (iter = 0; iter < T; iter++)
-	{
+	for (iter = 0; iter < T; iter++) {
 		randombytes(seed, 32 * 3);
 		aes256ctr_init(&ctx_paramgen, seed, 0);
 		aes256ctr_init(&ctx_keygen, seed + 32, 0);
@@ -35,7 +34,8 @@ int main(void)
 		cycle4 = cpucycles();
 		res = lav_verify(&pp, &pk, m, 32, &vrf);
 		cycle5 = cpucycles();
-		printf("%lld,%lld,%lld,%lld,%d\n", cycle2 - cycle1, cycle3 - cycle2, cycle4 - cycle3, cycle5 - cycle4, res);
+		printf("%lld,%lld,%lld,%lld,%d\n", cycle2 - cycle1,
+		       cycle3 - cycle2, cycle4 - cycle3, cycle5 - cycle4, res);
 	}
 	return 0;
 }

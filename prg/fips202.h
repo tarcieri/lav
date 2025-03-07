@@ -10,8 +10,8 @@
 #define SHA3_512_RATE 72
 
 typedef struct {
-  uint64_t s[25];
-  unsigned int pos;
+	uint64_t s[25];
+	unsigned int pos;
 } keccak_state;
 
 extern const uint64_t KeccakF_RoundConstants[];
@@ -28,7 +28,7 @@ void shake256_absorb(keccak_state *state, const uint8_t *in, size_t inlen);
 void shake256_finalize(keccak_state *state);
 void shake256_squeeze(uint8_t *out, size_t outlen, keccak_state *state);
 void shake256_absorb_once(keccak_state *state, const uint8_t *in, size_t inlen);
-void shake256_squeezeblocks(uint8_t *out, size_t nblocks,  keccak_state *state);
+void shake256_squeezeblocks(uint8_t *out, size_t nblocks, keccak_state *state);
 
 void shake128(uint8_t *out, size_t outlen, const uint8_t *in, size_t inlen);
 void shake256(uint8_t *out, size_t outlen, const uint8_t *in, size_t inlen);

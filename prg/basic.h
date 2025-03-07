@@ -27,22 +27,28 @@ static inline uint64_t ct_neq(const uint64_t x, const uint64_t y)
 
 static inline uint64_t load_48(const unsigned char *x)
 {
-	return ((uint64_t)(*x)) | (((uint64_t)(*(x + 1))) << 8) | (((uint64_t)(*(x + 2))) << 16) | (((uint64_t)(*(x + 3))) << 24) | (((uint64_t)(*(x + 4))) << 32) | (((uint64_t)(*(x + 5))) << 40);
+	return ((uint64_t)(*x)) | (((uint64_t)(*(x + 1))) << 8) |
+	       (((uint64_t)(*(x + 2))) << 16) | (((uint64_t)(*(x + 3))) << 24) |
+	       (((uint64_t)(*(x + 4))) << 32) | (((uint64_t)(*(x + 5))) << 40);
 }
 
 static inline uint64_t load_40(const unsigned char *x)
 {
-	return ((uint64_t)(*x)) | (((uint64_t)(*(x + 1))) << 8) | (((uint64_t)(*(x + 2))) << 16) | (((uint64_t)(*(x + 3))) << 24) | (((uint64_t)(*(x + 4))) << 32);
+	return ((uint64_t)(*x)) | (((uint64_t)(*(x + 1))) << 8) |
+	       (((uint64_t)(*(x + 2))) << 16) | (((uint64_t)(*(x + 3))) << 24) |
+	       (((uint64_t)(*(x + 4))) << 32);
 }
 
 static inline uint32_t load_32(const unsigned char *x)
 {
-	return ((uint32_t)(*x)) | (((uint32_t)(*(x + 1))) << 8) | (((uint32_t)(*(x + 2))) << 16) | (((uint32_t)(*(x + 3))) << 24);
+	return ((uint32_t)(*x)) | (((uint32_t)(*(x + 1))) << 8) |
+	       (((uint32_t)(*(x + 2))) << 16) | (((uint32_t)(*(x + 3))) << 24);
 }
 
 static inline uint32_t load_24(const unsigned char *x)
 {
-	return ((uint32_t)(*x)) | (((uint32_t)(*(x + 1))) << 8) | (((uint32_t)(*(x + 2))) << 16);
+	return ((uint32_t)(*x)) | (((uint32_t)(*(x + 1))) << 8) |
+	       (((uint32_t)(*(x + 2))) << 16);
 }
 
 static inline void store_16(unsigned char *x, const uint16_t c)
