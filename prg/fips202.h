@@ -10,8 +10,8 @@
 #define SHA3_512_RATE 72
 
 typedef struct {
-	uint64_t s[25];
-	unsigned int pos;
+  uint64_t s[25];
+  unsigned int pos;
 } keccak_state;
 
 extern const uint64_t KeccakF_RoundConstants[];
