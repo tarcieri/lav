@@ -14,6 +14,18 @@ modules:
 test: $(OBJS) modules
 	gcc $(CFLAGS) $(INC) -o $@ $(OBJS) $(SUBLIB)
 
+KAT_FLAGS = -mavx2 -mfma -maes
+ifeq ($(shell uname -s),Darwin)
+# The reference uses x86 intrinsics, including on Apple Silicon under Rosetta.
+KAT_FLAGS += -arch x86_64
+endif
+ifneq (,$(findstring clang,$(shell $(CC) --version)))
+KAT_FLAGS += -D_mm_cvtsi64x_si128=_mm_cvtsi64_si128 \
+             -Wno-error=incompatible-function-pointer-types
+endif
+kat: kat.c $(wildcard $(addsuffix /*.[ch],$(MODULES)))
+	$(CC) $(filter-out -march=native,$(CFLAGS)) $(KAT_FLAGS) $(INC) -o $@ $(filter %.c,$^)
+
 %.o : %.c
 	gcc $(CFLAGS) $(INC) -o $@ -c $<
 
@@ -23,7 +35,7 @@ test.o: rng.h cpucycles.h
 
 .PHONY: clean
 clean:
-	rm -f *.o test
+	rm -f *.o test kat
 	for dir in $(MODULES); do \
 		$(MAKE) -C $$dir clean; \
 	done
